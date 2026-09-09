@@ -1,0 +1,2041 @@
+{
+  "generated_from": {
+    "total_cases": 103606,
+    "states": [
+      "CA",
+      "NY"
+    ],
+    "year_min": 2001,
+    "year_max": 2026,
+    "overall_overturn_rate": 0.497,
+    "overall_overturn_rate_recent": 0.5104,
+    "model_trained_from_year": 2019
+  },
+  "plan_to_coverage": {
+    "medicaid": "Medicaid",
+    "chip": "Chip",
+    "mltc": "Managed Long Term Care",
+    "medicare_advantage": "Medicare",
+    "marketplace": "Essential Plan",
+    "employer_self_funded": "Self-Funded",
+    "employer_fully_insured": "Ppo",
+    "hmo": "Hmo",
+    "ppo": "Ppo",
+    "epo": "Epo",
+    "unknown": "Unknown"
+  },
+  "generic": {
+    "label": "General",
+    "do": [
+      "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
+      "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
+      "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+    ],
+    "watch": [
+      "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+    ],
+    "label_es": "General",
+    "do_es": [
+      "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
+      "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
+      "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+    ],
+    "watch_es": [
+      "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+    ]
+  },
+  "categories": {
+    "Autism services": {
+      "category": "Autism services",
+      "guidance_key": "autism",
+      "label": "Autism services and ABA",
+      "n_cases": 1170,
+      "n_recent": 407,
+      "overturn_rate": 0.6991,
+      "overturn_rate_recent": 0.6069,
+      "document_this": [
+        "Attach session data and progress reports showing skill acquisition, not just a diagnosis.",
+        "If services were reduced or stopped before, document the regression that followed. This is powerful evidence.",
+        "Tie the requested hours to specific goals rather than requesting a number of hours in the abstract.",
+        "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal."
+      ],
+      "watch_out_for": [
+        "'No problem behaviors' is a common stated reason. Counter it by showing skill deficits and the function of current supports, not just behavior.",
+        "This is one of the most frequently overturned categories in the data.",
+        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+      ],
+      "signals_when_won": [
+        {
+          "term": "children",
+          "z": 6.0
+        },
+        {
+          "term": "language",
+          "z": 5.9
+        },
+        {
+          "term": "speech",
+          "z": 5.5
+        },
+        {
+          "term": "speech language",
+          "z": 5.1
+        },
+        {
+          "term": "deficits",
+          "z": 4.7
+        },
+        {
+          "term": "autistic",
+          "z": 4.4
+        },
+        {
+          "term": "receive",
+          "z": 3.9
+        },
+        {
+          "term": "occupational",
+          "z": 3.9
+        },
+        {
+          "term": "communication",
+          "z": 3.9
+        },
+        {
+          "term": "et al",
+          "z": 3.8
+        }
+      ],
+      "signals_when_lost": [
+        {
+          "term": "fails",
+          "z": -5.9
+        },
+        {
+          "term": "meet",
+          "z": -5.3
+        },
+        {
+          "term": "plan",
+          "z": -5.2
+        },
+        {
+          "term": "symptoms",
+          "z": -4.9
+        },
+        {
+          "term": "health",
+          "z": -4.8
+        },
+        {
+          "term": "patient",
+          "z": -4.6
+        },
+        {
+          "term": "fails meet",
+          "z": -4.5
+        },
+        {
+          "term": "total",
+          "z": -4.4
+        },
+        {
+          "term": "provider",
+          "z": -4.3
+        },
+        {
+          "term": "treatment plan",
+          "z": -4.1
+        }
+      ],
+      "label_es": "Servicios para autismo y ABA",
+      "document_this_es": [
+        "Adjunta datos de sesiones e informes de progreso que muestren adquisición de habilidades, no solo un diagnóstico.",
+        "Si los servicios se redujeron o se detuvieron antes, documenta el retroceso que siguió. Esta es evidencia contundente.",
+        "Vincula las horas solicitadas a metas específicas en lugar de pedir un número de horas en abstracto.",
+        "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación."
+      ],
+      "watch_out_for_es": [
+        "'No hay comportamientos problemáticos' es un motivo declarado común. Contrarréstalo mostrando las deficiencias de habilidades y la función de los apoyos actuales, no solo el comportamiento.",
+        "Esta es una de las categorías que más se revocan en los datos.",
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+      ]
+    },
+    "Cancer care": {
+      "category": "Cancer care",
+      "guidance_key": "cancer_care",
+      "label": "Cancer care",
+      "n_cases": 2162,
+      "n_recent": 1146,
+      "overturn_rate": 0.4616,
+      "overturn_rate_recent": 0.5209,
+      "document_this": [
+        "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
+        "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
+        "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+      ],
+      "watch_out_for": [
+        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+      ],
+      "signals_when_won": [
+        {
+          "term": "organs",
+          "z": 7.3
+        },
+        {
+          "term": "hydrogel",
+          "z": 7.2
+        },
+        {
+          "term": "risk",
+          "z": 6.5
+        },
+        {
+          "term": "exposure",
+          "z": 6.5
+        },
+        {
+          "term": "secondary",
+          "z": 6.2
+        },
+        {
+          "term": "spacer",
+          "z": 6.0
+        },
+        {
+          "term": "bowel",
+          "z": 6.0
+        },
+        {
+          "term": "dose",
+          "z": 5.9
+        },
+        {
+          "term": "critical",
+          "z": 5.8
+        },
+        {
+          "term": "spaceoar",
+          "z": 5.8
+        }
+      ],
+      "signals_when_lost": [
+        {
+          "term": "lack",
+          "z": -6.6
+        },
+        {
+          "term": "data",
+          "z": -6.4
+        },
+        {
+          "term": "therapy",
+          "z": -5.7
+        },
+        {
+          "term": "proton",
+          "z": -5.4
+        },
+        {
+          "term": "proton therapy",
+          "z": -5.2
+        },
+        {
+          "term": "benefit",
+          "z": -4.1
+        },
+        {
+          "term": "prostate cancer",
+          "z": -4.0
+        },
+        {
+          "term": "insufficient",
+          "z": -3.9
+        },
+        {
+          "term": "paucity",
+          "z": -3.8
+        },
+        {
+          "term": "beam radiation",
+          "z": -3.7
+        }
+      ],
+      "label_es": "Atención oncológica",
+      "document_this_es": [
+        "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
+        "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
+        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+      ],
+      "watch_out_for_es": [
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+      ]
+    },
+    "Chiropractic & alt.": {
+      "category": "Chiropractic & alt.",
+      "guidance_key": "chiropractic",
+      "label": "Chiropractic & alt.",
+      "n_cases": 635,
+      "n_recent": 194,
+      "overturn_rate": 0.3039,
+      "overturn_rate_recent": 0.2784,
+      "document_this": [
+        "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
+        "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
+        "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+      ],
+      "watch_out_for": [
+        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+      ],
+      "signals_when_won": [],
+      "signals_when_lost": [],
+      "label_es": "Quiropráctica y alt.",
+      "document_this_es": [
+        "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
+        "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
+        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+      ],
+      "watch_out_for_es": [
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+      ]
+    },
+    "Dental & orthodontic": {
+      "category": "Dental & orthodontic",
+      "guidance_key": "dental",
+      "label": "Dental and orthodontic",
+      "n_cases": 6197,
+      "n_recent": 6071,
+      "overturn_rate": 0.5398,
+      "overturn_rate_recent": 0.5394,
+      "document_this": [
+        "If a handicapping malocclusion index score (such as the HLD index) applies, include it. Cases citing the index perform notably better.",
+        "Document functional impairment and what happens if the condition goes untreated, not appearance.",
+        "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal."
+      ],
+      "watch_out_for": [
+        "Soft tissue and gingival findings alone are commonly upheld as insufficient.",
+        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+      ],
+      "signals_when_won": [
+        {
+          "term": "tooth",
+          "z": 24.6
+        },
+        {
+          "term": "orthodontic benefits",
+          "z": 16.6
+        },
+        {
+          "term": "teeth",
+          "z": 15.9
+        },
+        {
+          "term": "handicapping index",
+          "z": 14.1
+        },
+        {
+          "term": "time",
+          "z": 13.8
+        },
+        {
+          "term": "upper",
+          "z": 13.8
+        },
+        {
+          "term": "scale",
+          "z": 13.8
+        },
+        {
+          "term": "index scale",
+          "z": 13.8
+        },
+        {
+          "term": "according handicapping",
+          "z": 13.4
+        },
+        {
+          "term": "case medical",
+          "z": 13.4
+        }
+      ],
+      "signals_when_lost": [
+        {
+          "term": "gingival",
+          "z": -14.9
+        },
+        {
+          "term": "tissue damage",
+          "z": -14.4
+        },
+        {
+          "term": "improvement",
+          "z": -14.1
+        },
+        {
+          "term": "soft tissue",
+          "z": -13.7
+        },
+        {
+          "term": "recession",
+          "z": -13.5
+        },
+        {
+          "term": "auto qualifiers",
+          "z": -13.5
+        },
+        {
+          "term": "soft",
+          "z": -13.5
+        },
+        {
+          "term": "auto",
+          "z": -13.5
+        },
+        {
+          "term": "treatment considered",
+          "z": -13.4
+        },
+        {
+          "term": "attachment loss",
+          "z": -13.4
+        }
+      ],
+      "label_es": "Dental y ortodoncia",
+      "document_this_es": [
+        "Si aplica una puntuación de índice de maloclusión incapacitante (como el índice HLD), inclúyela. Los casos que citan el índice tienen resultados notablemente mejores.",
+        "Documenta el deterioro funcional y qué sucede si la condición no se trata, no la apariencia.",
+        "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación."
+      ],
+      "watch_out_for_es": [
+        "Los hallazgos de tejido blando y encías por sí solos se confirman comúnmente como insuficientes.",
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+      ]
+    },
+    "Diagnostic imaging": {
+      "category": "Diagnostic imaging",
+      "guidance_key": "imaging",
+      "label": "Diagnostic imaging",
+      "n_cases": 6736,
+      "n_recent": 2605,
+      "overturn_rate": 0.4886,
+      "overturn_rate_recent": 0.486,
+      "document_this": [
+        "If breast imaging: document breast density explicitly. Dense tissue is the most consistent winning factor for 3D mammography (tomosynthesis).",
+        "Document what a prior, cheaper imaging study failed to resolve.",
+        "Have the ordering physician state what clinical decision the result will change.",
+        "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal."
+      ],
+      "watch_out_for": [
+        "Newer genomic and advanced-panel tests are upheld far more often than conventional imaging. Expect a harder fight.",
+        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+      ],
+      "signals_when_won": [
+        {
+          "term": "tomosynthesis",
+          "z": 28.9
+        },
+        {
+          "term": "breast tomosynthesis",
+          "z": 23.7
+        },
+        {
+          "term": "breast",
+          "z": 21.4
+        },
+        {
+          "term": "dense",
+          "z": 16.1
+        },
+        {
+          "term": "digital breast",
+          "z": 15.6
+        },
+        {
+          "term": "mammography",
+          "z": 12.7
+        },
+        {
+          "term": "tomosynthesis evaluation",
+          "z": 12.7
+        },
+        {
+          "term": "cancers",
+          "z": 12.6
+        },
+        {
+          "term": "technique",
+          "z": 11.9
+        },
+        {
+          "term": "separate",
+          "z": 11.8
+        }
+      ],
+      "signals_when_lost": [
+        {
+          "term": "melanoma",
+          "z": -15.5
+        },
+        {
+          "term": "lipoprotein",
+          "z": -14.9
+        },
+        {
+          "term": "decisiondx melanoma",
+          "z": -12.5
+        },
+        {
+          "term": "coronary",
+          "z": -12.4
+        },
+        {
+          "term": "decisiondx",
+          "z": -11.6
+        },
+        {
+          "term": "lack",
+          "z": -11.5
+        },
+        {
+          "term": "testing",
+          "z": -11.4
+        },
+        {
+          "term": "documentation",
+          "z": -11.2
+        },
+        {
+          "term": "advanced lipoprotein",
+          "z": -10.1
+        },
+        {
+          "term": "outcomes",
+          "z": -10.0
+        }
+      ],
+      "label_es": "Imágenes diagnósticas",
+      "document_this_es": [
+        "Si es una imagen de mama: documenta explícitamente la densidad mamaria. El tejido denso es el factor ganador más consistente para la mamografía 3D (tomosíntesis).",
+        "Documenta qué no logró resolver un estudio de imagen previo y más económico.",
+        "Pide al médico que ordena el estudio que indique qué decisión clínica cambiará el resultado.",
+        "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación."
+      ],
+      "watch_out_for_es": [
+        "Las pruebas genómicas y de panel avanzado más nuevas se confirman con mucha más frecuencia que las imágenes convencionales. Espera una batalla más difícil.",
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+      ]
+    },
+    "Durable medical equip.": {
+      "category": "Durable medical equip.",
+      "guidance_key": "dme",
+      "label": "Durable medical equip.",
+      "n_cases": 3729,
+      "n_recent": 2029,
+      "overturn_rate": 0.4961,
+      "overturn_rate_recent": 0.5801,
+      "document_this": [
+        "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
+        "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
+        "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+      ],
+      "watch_out_for": [
+        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+      ],
+      "signals_when_won": [
+        {
+          "term": "glucose",
+          "z": 12.4
+        },
+        {
+          "term": "cgm",
+          "z": 9.2
+        },
+        {
+          "term": "continuous glucose",
+          "z": 9.2
+        },
+        {
+          "term": "glycemic",
+          "z": 8.3
+        },
+        {
+          "term": "hypoglycemia",
+          "z": 8.2
+        },
+        {
+          "term": "diabetes",
+          "z": 7.7
+        },
+        {
+          "term": "glucose monitoring",
+          "z": 7.3
+        },
+        {
+          "term": "orthotics",
+          "z": 7.1
+        },
+        {
+          "term": "insulin",
+          "z": 7.1
+        },
+        {
+          "term": "custom",
+          "z": 7.0
+        }
+      ],
+      "signals_when_lost": [
+        {
+          "term": "mobility",
+          "z": -9.2
+        },
+        {
+          "term": "lack",
+          "z": -8.2
+        },
+        {
+          "term": "power",
+          "z": -8.1
+        },
+        {
+          "term": "wheelchair",
+          "z": -8.0
+        },
+        {
+          "term": "evidence",
+          "z": -7.7
+        },
+        {
+          "term": "documentation",
+          "z": -7.6
+        },
+        {
+          "term": "manual wheelchair",
+          "z": -6.9
+        },
+        {
+          "term": "manual",
+          "z": -6.4
+        },
+        {
+          "term": "pov",
+          "z": -6.3
+        },
+        {
+          "term": "demonstrate",
+          "z": -6.0
+        }
+      ],
+      "label_es": "Equipo médico duradero",
+      "document_this_es": [
+        "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
+        "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
+        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+      ],
+      "watch_out_for_es": [
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+      ]
+    },
+    "Emergency & urgent care": {
+      "category": "Emergency & urgent care",
+      "guidance_key": "emergency_urgent",
+      "label": "Emergency & urgent care",
+      "n_cases": 642,
+      "n_recent": 60,
+      "overturn_rate": 0.4408,
+      "overturn_rate_recent": 0.5833,
+      "document_this": [
+        "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
+        "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
+        "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+      ],
+      "watch_out_for": [
+        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+      ],
+      "signals_when_won": [
+        {
+          "term": "met prudent",
+          "z": 5.1
+        },
+        {
+          "term": "met",
+          "z": 4.2
+        },
+        {
+          "term": "potentially",
+          "z": 4.1
+        },
+        {
+          "term": "infection",
+          "z": 3.9
+        },
+        {
+          "term": "blood",
+          "z": 3.8
+        },
+        {
+          "term": "disorders",
+          "z": 3.8
+        },
+        {
+          "term": "symptoms met",
+          "z": 3.7
+        },
+        {
+          "term": "rule",
+          "z": 3.7
+        },
+        {
+          "term": "consistent",
+          "z": 3.5
+        },
+        {
+          "term": "urinary",
+          "z": 3.5
+        }
+      ],
+      "signals_when_lost": [
+        {
+          "term": "patient did",
+          "z": -4.3
+        },
+        {
+          "term": "did meet",
+          "z": -4.3
+        },
+        {
+          "term": "meet",
+          "z": -4.2
+        },
+        {
+          "term": "meet prudent",
+          "z": -4.2
+        },
+        {
+          "term": "symptoms did",
+          "z": -4.1
+        },
+        {
+          "term": "believe",
+          "z": -3.7
+        },
+        {
+          "term": "normal",
+          "z": -3.6
+        },
+        {
+          "term": "layperson believe",
+          "z": -3.3
+        },
+        {
+          "term": "distress",
+          "z": -3.2
+        },
+        {
+          "term": "warranted medical",
+          "z": -3.2
+        }
+      ],
+      "label_es": "Emergencia y atención urgente",
+      "document_this_es": [
+        "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
+        "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
+        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+      ],
+      "watch_out_for_es": [
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+      ]
+    },
+    "Home health & long-term": {
+      "category": "Home health & long-term",
+      "guidance_key": "home_health",
+      "label": "Home health and long-term care",
+      "n_cases": 8561,
+      "n_recent": 8155,
+      "overturn_rate": 0.7546,
+      "overturn_rate_recent": 0.7767,
+      "document_this": [
+        "Document that the care needs are unscheduled and unpredictable. This is the strongest single winning factor in this category.",
+        "Describe what an informal caregiver (a family member) is currently covering, and what happens in the gaps.",
+        "List specific assistance tasks and how often each is needed, rather than describing the condition in general terms.",
+        "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal."
+      ],
+      "watch_out_for": [
+        "These denials are overturned around four times out of five when someone appeals. If you have been denied, the odds are strongly with you.",
+        "The upheld cases turn on the reviewer concluding the plan 'acted reasonably' on the record it had. That usually means documentation was thin, not that the need was absent.",
+        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+      ],
+      "signals_when_won": [
+        {
+          "term": "unscheduled",
+          "z": 12.5
+        },
+        {
+          "term": "care needs",
+          "z": 9.2
+        },
+        {
+          "term": "unpredictable",
+          "z": 8.8
+        },
+        {
+          "term": "assistance tasks",
+          "z": 8.6
+        },
+        {
+          "term": "informal",
+          "z": 8.5
+        },
+        {
+          "term": "unpredictable care",
+          "z": 7.5
+        },
+        {
+          "term": "caregiver",
+          "z": 7.3
+        },
+        {
+          "term": "unscheduled unpredictable",
+          "z": 7.3
+        },
+        {
+          "term": "assist patient",
+          "z": 7.3
+        },
+        {
+          "term": "medical supplies",
+          "z": 7.1
+        }
+      ],
+      "signals_when_lost": [
+        {
+          "term": "tasks performed",
+          "z": -9.3
+        },
+        {
+          "term": "needs requiring",
+          "z": -9.1
+        },
+        {
+          "term": "indicated supervision",
+          "z": -9.1
+        },
+        {
+          "term": "consumer",
+          "z": -8.9
+        },
+        {
+          "term": "hours week",
+          "z": -8.8
+        },
+        {
+          "term": "additional services",
+          "z": -8.8
+        },
+        {
+          "term": "personal",
+          "z": -8.4
+        },
+        {
+          "term": "week appropriate",
+          "z": -8.3
+        },
+        {
+          "term": "approved",
+          "z": -7.8
+        },
+        {
+          "term": "service",
+          "z": -7.8
+        }
+      ],
+      "label_es": "Atención domiciliaria y cuidado a largo plazo",
+      "document_this_es": [
+        "Documenta que las necesidades de cuidado son imprevistas e impredecibles. Este es el factor ganador individual más fuerte en esta categoría.",
+        "Describe qué está cubriendo actualmente un cuidador informal (un familiar) y qué pasa en los vacíos de cobertura.",
+        "Enumera tareas específicas de asistencia y con qué frecuencia se necesita cada una, en lugar de describir la condición en términos generales.",
+        "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación."
+      ],
+      "watch_out_for_es": [
+        "Estas negaciones se revocan aproximadamente cuatro de cada cinco veces cuando alguien apela. Si te han negado, las probabilidades están fuertemente a tu favor.",
+        "Los casos confirmados dependen de que el revisor concluya que el plan 'actuó razonablemente' con el expediente que tenía. Eso generalmente significa que la documentación era escasa, no que la necesidad no existiera.",
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+      ]
+    },
+    "Inpatient hospital": {
+      "category": "Inpatient hospital",
+      "guidance_key": "inpatient",
+      "label": "Inpatient hospital admission",
+      "n_cases": 23664,
+      "n_recent": 23481,
+      "overturn_rate": 0.3171,
+      "overturn_rate_recent": 0.3162,
+      "document_this": [
+        "Document why a lower level of care would not have been safe. This is the single hinge in these cases.",
+        "If withdrawal, detoxification, or active monitoring was involved, make sure it is explicit in the record. These are the strongest winning factors.",
+        "Get your physician to state, in writing, the specific risk that required admission rather than observation.",
+        "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal."
+      ],
+      "watch_out_for": [
+        "The phrase 'hemodynamically stable' in your chart is the most common reason these denials are upheld. If you were stable but still needed admission, your doctor needs to explain why.",
+        "'Could have been managed at a lower level of care' and 'observation status' are the standard upheld rationales. Address them head-on.",
+        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+      ],
+      "signals_when_won": [
+        {
+          "term": "detoxification",
+          "z": 29.6
+        },
+        {
+          "term": "withdrawal",
+          "z": 28.8
+        },
+        {
+          "term": "risk",
+          "z": 23.7
+        },
+        {
+          "term": "close monitoring",
+          "z": 23.3
+        },
+        {
+          "term": "alcohol",
+          "z": 19.5
+        },
+        {
+          "term": "including",
+          "z": 18.3
+        },
+        {
+          "term": "patient required",
+          "z": 18.1
+        },
+        {
+          "term": "high risk",
+          "z": 18.1
+        },
+        {
+          "term": "detoxification treatment",
+          "z": 18.0
+        },
+        {
+          "term": "multiple",
+          "z": 18.0
+        }
+      ],
+      "signals_when_lost": [
+        {
+          "term": "stable",
+          "z": -28.0
+        },
+        {
+          "term": "patient did",
+          "z": -24.7
+        },
+        {
+          "term": "normal",
+          "z": -24.4
+        },
+        {
+          "term": "lower level",
+          "z": -23.0
+        },
+        {
+          "term": "observation",
+          "z": -21.4
+        },
+        {
+          "term": "level care",
+          "z": -21.0
+        },
+        {
+          "term": "evidence",
+          "z": -20.9
+        },
+        {
+          "term": "hemodynamically",
+          "z": -20.5
+        },
+        {
+          "term": "hemodynamically stable",
+          "z": -20.4
+        },
+        {
+          "term": "did require",
+          "z": -19.2
+        }
+      ],
+      "label_es": "Admisión hospitalaria",
+      "document_this_es": [
+        "Documenta por qué un nivel de atención más bajo no habría sido seguro. Este es el punto clave en estos casos.",
+        "Si hubo abstinencia, desintoxicación o monitoreo activo, asegúrate de que quede explícito en el expediente. Estos son los factores ganadores más fuertes.",
+        "Pide a tu médico que indique por escrito el riesgo específico que requirió la admisión en lugar de la observación.",
+        "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación."
+      ],
+      "watch_out_for_es": [
+        "La frase 'hemodinámicamente estable' en tu expediente es la razón más común por la que se confirman estas negaciones. Si estabas estable pero aun así necesitabas la admisión, tu médico debe explicar por qué.",
+        "'Podría haberse manejado en un nivel de atención más bajo' y 'estado de observación' son los argumentos estándar para confirmar la negación. Abórdalos de frente.",
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+      ]
+    },
+    "Mental health": {
+      "category": "Mental health",
+      "guidance_key": "mental_health",
+      "label": "Mental health",
+      "n_cases": 5435,
+      "n_recent": 2873,
+      "overturn_rate": 0.5937,
+      "overturn_rate_recent": 0.7348,
+      "document_this": [
+        "Document risk factors and why the requested level of care is the least restrictive safe option.",
+        "Include prior treatment history and what happened at lower levels of care.",
+        "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal."
+      ],
+      "watch_out_for": [
+        "Denials often argue the patient is 'stable enough' for outpatient. Address the specific risks that make that unsafe.",
+        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+      ],
+      "signals_when_won": [
+        {
+          "term": "patient meets",
+          "z": 13.7
+        },
+        {
+          "term": "meets",
+          "z": 13.0
+        },
+        {
+          "term": "convenience patient",
+          "z": 10.7
+        },
+        {
+          "term": "convenience",
+          "z": 10.6
+        },
+        {
+          "term": "dimension",
+          "z": 10.3
+        },
+        {
+          "term": "primarily",
+          "z": 10.1
+        },
+        {
+          "term": "primarily convenience",
+          "z": 9.5
+        },
+        {
+          "term": "duration primarily",
+          "z": 9.4
+        },
+        {
+          "term": "residence based",
+          "z": 9.0
+        },
+        {
+          "term": "dimension patient",
+          "z": 8.9
+        }
+      ],
+      "signals_when_lost": [
+        {
+          "term": "meet",
+          "z": -18.4
+        },
+        {
+          "term": "patient did",
+          "z": -17.9
+        },
+        {
+          "term": "enrollee",
+          "z": -17.0
+        },
+        {
+          "term": "did meet",
+          "z": -14.9
+        },
+        {
+          "term": "evidence",
+          "z": -13.5
+        },
+        {
+          "term": "demonstrate",
+          "z": -13.1
+        },
+        {
+          "term": "enrollee requested",
+          "z": -12.4
+        },
+        {
+          "term": "documentation",
+          "z": -12.4
+        },
+        {
+          "term": "submitted",
+          "z": -12.2
+        },
+        {
+          "term": "fails",
+          "z": -11.8
+        }
+      ],
+      "label_es": "Salud mental",
+      "document_this_es": [
+        "Documenta los factores de riesgo y por qué el nivel de atención solicitado es la opción segura menos restrictiva.",
+        "Incluye el historial de tratamiento previo y qué sucedió en niveles de atención más bajos.",
+        "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación."
+      ],
+      "watch_out_for_es": [
+        "Las negaciones a menudo argumentan que el paciente está 'suficientemente estable' para atención ambulatoria. Aborda los riesgos específicos que hacen que eso sea inseguro.",
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+      ]
+    },
+    "Other": {
+      "category": "Other",
+      "guidance_key": "generic",
+      "label": "Other",
+      "n_cases": 6119,
+      "n_recent": 4327,
+      "overturn_rate": 0.4494,
+      "overturn_rate_recent": 0.4745,
+      "document_this": [
+        "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
+        "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
+        "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+      ],
+      "watch_out_for": [
+        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+      ],
+      "signals_when_won": [
+        {
+          "term": "tms",
+          "z": 5.2
+        },
+        {
+          "term": "thyroid",
+          "z": 4.9
+        },
+        {
+          "term": "depressive",
+          "z": 4.7
+        },
+        {
+          "term": "major",
+          "z": 4.5
+        },
+        {
+          "term": "major depressive",
+          "z": 4.4
+        },
+        {
+          "term": "safe",
+          "z": 4.2
+        },
+        {
+          "term": "depression",
+          "z": 4.0
+        },
+        {
+          "term": "resistant",
+          "z": 3.9
+        },
+        {
+          "term": "depressive disorder",
+          "z": 3.8
+        },
+        {
+          "term": "treatment resistant",
+          "z": 3.8
+        }
+      ],
+      "signals_when_lost": [
+        {
+          "term": "studies",
+          "z": -5.7
+        },
+        {
+          "term": "lack",
+          "z": -5.5
+        },
+        {
+          "term": "efficacy",
+          "z": -4.2
+        },
+        {
+          "term": "plantar",
+          "z": -4.2
+        },
+        {
+          "term": "documentation",
+          "z": -3.9
+        },
+        {
+          "term": "eswt",
+          "z": -3.8
+        },
+        {
+          "term": "fasciitis",
+          "z": -3.7
+        },
+        {
+          "term": "plantar fasciitis",
+          "z": -3.7
+        },
+        {
+          "term": "regarding",
+          "z": -3.7
+        },
+        {
+          "term": "extracorporeal",
+          "z": -3.6
+        }
+      ],
+      "label_es": "Otro",
+      "document_this_es": [
+        "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
+        "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
+        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+      ],
+      "watch_out_for_es": [
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+      ]
+    },
+    "Pain management": {
+      "category": "Pain management",
+      "guidance_key": "pain_management",
+      "label": "Pain management",
+      "n_cases": 3260,
+      "n_recent": 2753,
+      "overturn_rate": 0.5788,
+      "overturn_rate_recent": 0.6168,
+      "document_this": [
+        "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
+        "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
+        "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+      ],
+      "watch_out_for": [
+        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+      ],
+      "signals_when_won": [
+        {
+          "term": "viscosupplementation",
+          "z": 16.5
+        },
+        {
+          "term": "knee",
+          "z": 12.1
+        },
+        {
+          "term": "options",
+          "z": 10.5
+        },
+        {
+          "term": "options limited",
+          "z": 10.4
+        },
+        {
+          "term": "osteoarthritis",
+          "z": 10.3
+        },
+        {
+          "term": "individuals",
+          "z": 10.0
+        },
+        {
+          "term": "benefit",
+          "z": 9.8
+        },
+        {
+          "term": "limited",
+          "z": 9.7
+        },
+        {
+          "term": "tried",
+          "z": 9.6
+        },
+        {
+          "term": "knees",
+          "z": 9.3
+        }
+      ],
+      "signals_when_lost": [
+        {
+          "term": "prp",
+          "z": -11.2
+        },
+        {
+          "term": "lack",
+          "z": -10.2
+        },
+        {
+          "term": "documentation",
+          "z": -9.9
+        },
+        {
+          "term": "therapy",
+          "z": -9.7
+        },
+        {
+          "term": "pain",
+          "z": -9.0
+        },
+        {
+          "term": "available",
+          "z": -8.8
+        },
+        {
+          "term": "physician",
+          "z": -8.4
+        },
+        {
+          "term": "condition",
+          "z": -8.2
+        },
+        {
+          "term": "findings",
+          "z": -8.0
+        },
+        {
+          "term": "facet",
+          "z": -7.9
+        }
+      ],
+      "label_es": "Manejo del dolor",
+      "document_this_es": [
+        "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
+        "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
+        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+      ],
+      "watch_out_for_es": [
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+      ]
+    },
+    "Prescription drugs": {
+      "category": "Prescription drugs",
+      "guidance_key": "pharmacy",
+      "label": "Prescription drugs",
+      "n_cases": 23385,
+      "n_recent": 16951,
+      "overturn_rate": 0.5634,
+      "overturn_rate_recent": 0.5841,
+      "document_this": [
+        "State the exact dose, the duration of treatment, and the documented response. Specificity is what wins here.",
+        "Document every alternative you tried, when, for how long, and why it failed or was not tolerated.",
+        "If this is a continuation of therapy that is working, say so and attach the evidence of benefit.",
+        "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal."
+      ],
+      "watch_out_for": [
+        "Formulary and 'preferred alternative' denials are among the hardest to overturn. You need documented failure or contraindication of the preferred drug, not a preference.",
+        "Pain and opioid-related denials are overturned far less often than other drug categories. Expect a harder fight and document more.",
+        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+      ],
+      "signals_when_won": [
+        {
+          "term": "weight",
+          "z": 27.4
+        },
+        {
+          "term": "obesity",
+          "z": 18.1
+        },
+        {
+          "term": "weight loss",
+          "z": 17.9
+        },
+        {
+          "term": "loss",
+          "z": 17.3
+        },
+        {
+          "term": "wegovy",
+          "z": 16.6
+        },
+        {
+          "term": "zepbound",
+          "z": 16.3
+        },
+        {
+          "term": "hepatitis",
+          "z": 13.8
+        },
+        {
+          "term": "bmi",
+          "z": 12.4
+        },
+        {
+          "term": "liver",
+          "z": 12.3
+        },
+        {
+          "term": "diseases",
+          "z": 12.3
+        }
+      ],
+      "signals_when_lost": [
+        {
+          "term": "pain",
+          "z": -21.8
+        },
+        {
+          "term": "documentation",
+          "z": -21.1
+        },
+        {
+          "term": "lack",
+          "z": -19.3
+        },
+        {
+          "term": "opioid",
+          "z": -19.0
+        },
+        {
+          "term": "demonstrate",
+          "z": -15.5
+        },
+        {
+          "term": "normal",
+          "z": -14.8
+        },
+        {
+          "term": "fails",
+          "z": -14.4
+        },
+        {
+          "term": "evidence",
+          "z": -13.7
+        },
+        {
+          "term": "fails demonstrate",
+          "z": -13.5
+        },
+        {
+          "term": "therapy",
+          "z": -13.5
+        }
+      ],
+      "label_es": "Medicamentos recetados",
+      "document_this_es": [
+        "Indica la dosis exacta, la duración del tratamiento y la respuesta documentada. La especificidad es lo que gana aquí.",
+        "Documenta cada alternativa que probaste, cuándo, por cuánto tiempo y por qué falló o no fue tolerada.",
+        "Si esto es la continuación de una terapia que está funcionando, dilo y adjunta la evidencia del beneficio.",
+        "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación."
+      ],
+      "watch_out_for_es": [
+        "Las negaciones por formulario y 'alternativa preferida' están entre las más difíciles de revocar. Necesitas un fallo documentado o una contraindicación del medicamento preferido, no solo una preferencia.",
+        "Las negaciones relacionadas con dolor y opioides se revocan con mucha menos frecuencia que otras categorías de medicamentos. Espera una batalla más difícil y documenta más.",
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+      ]
+    },
+    "Reconstructive/plastic": {
+      "category": "Reconstructive/plastic",
+      "guidance_key": "reconstructive_plastic",
+      "label": "Reconstructive/plastic",
+      "n_cases": 1310,
+      "n_recent": 499,
+      "overturn_rate": 0.4565,
+      "overturn_rate_recent": 0.497,
+      "document_this": [
+        "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
+        "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
+        "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+      ],
+      "watch_out_for": [
+        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+      ],
+      "signals_when_won": [
+        {
+          "term": "gender",
+          "z": 14.6
+        },
+        {
+          "term": "dysphoria",
+          "z": 13.5
+        },
+        {
+          "term": "gender dysphoria",
+          "z": 12.8
+        },
+        {
+          "term": "facial",
+          "z": 11.0
+        },
+        {
+          "term": "hair",
+          "z": 9.0
+        },
+        {
+          "term": "transgender",
+          "z": 8.4
+        },
+        {
+          "term": "wpath",
+          "z": 8.0
+        },
+        {
+          "term": "chest",
+          "z": 7.6
+        },
+        {
+          "term": "facial feminization",
+          "z": 7.5
+        },
+        {
+          "term": "feminization",
+          "z": 7.1
+        }
+      ],
+      "signals_when_lost": [
+        {
+          "term": "skin",
+          "z": -9.2
+        },
+        {
+          "term": "implants",
+          "z": -6.8
+        },
+        {
+          "term": "rash",
+          "z": -6.7
+        },
+        {
+          "term": "implant",
+          "z": -6.6
+        },
+        {
+          "term": "excess",
+          "z": -6.6
+        },
+        {
+          "term": "loss",
+          "z": -5.9
+        },
+        {
+          "term": "weight",
+          "z": -5.8
+        },
+        {
+          "term": "breast implant",
+          "z": -5.3
+        },
+        {
+          "term": "excess skin",
+          "z": -5.3
+        },
+        {
+          "term": "saline",
+          "z": -5.2
+        }
+      ],
+      "label_es": "Reconstructiva/plástica",
+      "document_this_es": [
+        "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
+        "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
+        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+      ],
+      "watch_out_for_es": [
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+      ]
+    },
+    "Rehabilitation (outpt)": {
+      "category": "Rehabilitation (outpt)",
+      "guidance_key": "rehab_outpatient",
+      "label": "Rehabilitation (outpt)",
+      "n_cases": 1384,
+      "n_recent": 232,
+      "overturn_rate": 0.5491,
+      "overturn_rate_recent": 0.3879,
+      "document_this": [
+        "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
+        "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
+        "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+      ],
+      "watch_out_for": [
+        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+      ],
+      "signals_when_won": [
+        {
+          "term": "language",
+          "z": 13.9
+        },
+        {
+          "term": "speech",
+          "z": 13.7
+        },
+        {
+          "term": "children",
+          "z": 13.2
+        },
+        {
+          "term": "speech language",
+          "z": 11.5
+        },
+        {
+          "term": "delay",
+          "z": 9.2
+        },
+        {
+          "term": "expressive",
+          "z": 8.2
+        },
+        {
+          "term": "development",
+          "z": 8.0
+        },
+        {
+          "term": "difficulties",
+          "z": 7.1
+        },
+        {
+          "term": "language therapy",
+          "z": 7.0
+        },
+        {
+          "term": "requested speech",
+          "z": 6.7
+        }
+      ],
+      "signals_when_lost": [
+        {
+          "term": "physical",
+          "z": -10.7
+        },
+        {
+          "term": "physical therapy",
+          "z": -10.5
+        },
+        {
+          "term": "exercise",
+          "z": -9.1
+        },
+        {
+          "term": "program",
+          "z": -7.8
+        },
+        {
+          "term": "formal",
+          "z": -7.3
+        },
+        {
+          "term": "medical",
+          "z": -7.2
+        },
+        {
+          "term": "patient",
+          "z": -7.1
+        },
+        {
+          "term": "evidence",
+          "z": -6.7
+        },
+        {
+          "term": "pain",
+          "z": -6.6
+        },
+        {
+          "term": "documentation",
+          "z": -6.5
+        }
+      ],
+      "label_es": "Rehabilitación (ambulatoria)",
+      "document_this_es": [
+        "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
+        "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
+        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+      ],
+      "watch_out_for_es": [
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+      ]
+    },
+    "Substance use treatment": {
+      "category": "Substance use treatment",
+      "guidance_key": "substance_use",
+      "label": "Substance use treatment",
+      "n_cases": 791,
+      "n_recent": 791,
+      "overturn_rate": 0.6245,
+      "overturn_rate_recent": 0.6245,
+      "document_this": [
+        "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
+        "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
+        "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+      ],
+      "watch_out_for": [
+        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+      ],
+      "signals_when_won": [
+        {
+          "term": "detoxification",
+          "z": 14.8
+        },
+        {
+          "term": "high risk",
+          "z": 9.2
+        },
+        {
+          "term": "substance detoxification",
+          "z": 9.2
+        },
+        {
+          "term": "risk",
+          "z": 8.9
+        },
+        {
+          "term": "management",
+          "z": 8.4
+        },
+        {
+          "term": "failure",
+          "z": 8.2
+        },
+        {
+          "term": "detoxification withdrawal",
+          "z": 8.1
+        },
+        {
+          "term": "large",
+          "z": 8.0
+        },
+        {
+          "term": "withdrawal management",
+          "z": 8.0
+        },
+        {
+          "term": "substance rehabilitation",
+          "z": 7.9
+        }
+      ],
+      "signals_when_lost": [
+        {
+          "term": "biomedical",
+          "z": -11.3
+        },
+        {
+          "term": "warranted inpatient",
+          "z": -9.7
+        },
+        {
+          "term": "noted",
+          "z": -9.2
+        },
+        {
+          "term": "warranted",
+          "z": -9.1
+        },
+        {
+          "term": "disorder treatment",
+          "z": -9.0
+        },
+        {
+          "term": "patient",
+          "z": -8.9
+        },
+        {
+          "term": "disturbance",
+          "z": -8.6
+        },
+        {
+          "term": "engaged",
+          "z": -8.3
+        },
+        {
+          "term": "stable",
+          "z": -8.3
+        },
+        {
+          "term": "use disorder",
+          "z": -8.3
+        }
+      ],
+      "label_es": "Tratamiento por uso de sustancias",
+      "document_this_es": [
+        "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
+        "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
+        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+      ],
+      "watch_out_for_es": [
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+      ]
+    },
+    "Surgery": {
+      "category": "Surgery",
+      "guidance_key": "surgery",
+      "label": "Surgery",
+      "n_cases": 8280,
+      "n_recent": 4921,
+      "overturn_rate": 0.4577,
+      "overturn_rate_recent": 0.5174,
+      "document_this": [
+        "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
+        "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
+        "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+      ],
+      "watch_out_for": [
+        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+      ],
+      "signals_when_won": [
+        {
+          "term": "nasal",
+          "z": 19.3
+        },
+        {
+          "term": "linx",
+          "z": 17.6
+        },
+        {
+          "term": "reflux",
+          "z": 15.6
+        },
+        {
+          "term": "sleep",
+          "z": 14.6
+        },
+        {
+          "term": "apnea",
+          "z": 13.4
+        },
+        {
+          "term": "airway",
+          "z": 13.3
+        },
+        {
+          "term": "valve",
+          "z": 13.1
+        },
+        {
+          "term": "gerd",
+          "z": 12.9
+        },
+        {
+          "term": "poem",
+          "z": 12.7
+        },
+        {
+          "term": "surgery",
+          "z": 12.7
+        }
+      ],
+      "signals_when_lost": [
+        {
+          "term": "pain",
+          "z": -23.4
+        },
+        {
+          "term": "intracept",
+          "z": -22.3
+        },
+        {
+          "term": "lumbar",
+          "z": -22.1
+        },
+        {
+          "term": "basivertebral",
+          "z": -22.1
+        },
+        {
+          "term": "low pain",
+          "z": -21.8
+        },
+        {
+          "term": "basivertebral nerve",
+          "z": -20.7
+        },
+        {
+          "term": "low",
+          "z": -19.7
+        },
+        {
+          "term": "intraosseous",
+          "z": -19.1
+        },
+        {
+          "term": "intracept procedure",
+          "z": -17.7
+        },
+        {
+          "term": "nerve",
+          "z": -16.9
+        }
+      ],
+      "label_es": "Cirugía",
+      "document_this_es": [
+        "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
+        "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
+        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+      ],
+      "watch_out_for_es": [
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+      ]
+    }
+  },
+  "other_subtypes": {
+    "skilled_nursing": {
+      "label": "Skilled nursing facility care",
+      "n_cases": 482,
+      "overturn_rate": 0.359,
+      "document_this": [
+        "Document specific fall risk and safety concerns, and exactly which daily activities (bathing, transfers, toileting) the patient cannot safely do without skilled help -- this is the strongest documented factor in cases like this.",
+        "Get the treating clinician to state explicitly why the need is skilled, not just supportive or convenient."
+      ],
+      "watch_out_for": [
+        "Plans commonly deny by calling the need 'subacute' or arguing a lower level of care is sufficient. Counter this directly: explain what specifically makes home or a lower level unsafe right now."
+      ],
+      "label_es": "Atención en centro de enfermería especializada",
+      "document_this_es": [
+        "Documenta el riesgo específico de caídas y las preocupaciones de seguridad, y exactamente qué actividades diarias (bañarse, transferencias, uso del baño) el paciente no puede realizar de forma segura sin ayuda especializada -- este es el factor documentado más fuerte en casos como este.",
+        "Pide al médico tratante que indique explícitamente por qué la necesidad es especializada, no solo de apoyo o conveniencia."
+      ],
+      "watch_out_for_es": [
+        "Los planes comúnmente niegan calificando la necesidad como 'subaguda' o argumentando que un nivel de atención más bajo es suficiente. Contrarresta esto directamente: explica específicamente qué hace que el hogar o un nivel más bajo sea inseguro en este momento."
+      ]
+    },
+    "genetic_testing": {
+      "label": "Genetic testing",
+      "n_cases": 392,
+      "overturn_rate": 0.372,
+      "document_this": [
+        "If this is whole-exome sequencing (WES) for an undiagnosed developmental or genetic condition, say so explicitly -- these overturn notably more often than cancer-genomic panel tests in this data.",
+        "Document exactly what clinical decision a result would change, not just that a diagnosis is wanted."
+      ],
+      "watch_out_for": [
+        "Cancer-marker and genomic panel tests (like Oncotype DX or melanoma/prostate genomic panels) face a much harder standard here and are upheld far more often. If that's your test, expect a tougher fight and lean harder on evidence the result changes treatment."
+      ],
+      "label_es": "Pruebas genéticas",
+      "document_this_es": [
+        "Si esto es secuenciación del exoma completo (WES) para una condición del desarrollo o genética sin diagnosticar, dilo explícitamente -- estas se revocan notablemente más a menudo que las pruebas de panel genómico oncológico en estos datos.",
+        "Documenta exactamente qué decisión clínica cambiaría un resultado, no solo que se desea un diagnóstico."
+      ],
+      "watch_out_for_es": [
+        "Las pruebas de marcadores tumorales y paneles genómicos (como Oncotype DX o paneles genómicos de melanoma/próstata) enfrentan un estándar mucho más exigente aquí y se confirman con mucha más frecuencia. Si esa es tu prueba, espera una batalla más dura y apóyate más en la evidencia de que el resultado cambia el tratamiento."
+      ]
+    },
+    "physical_therapy": {
+      "label": "Physical therapy",
+      "n_cases": 356,
+      "overturn_rate": 0.421,
+      "document_this": [
+        "Document objective, measured progress -- range of motion in degrees, balance testing, specific mobility gains -- not just that a course of therapy was completed."
+      ],
+      "watch_out_for": [
+        "Plans often deny continued PT by pointing to a generic 'exercise program' or 'home exercise program' already tried. Be specific about what is measurably different now that wasn't before."
+      ],
+      "label_es": "Fisioterapia",
+      "document_this_es": [
+        "Documenta el progreso objetivo y medido -- rango de movimiento en grados, pruebas de equilibrio, mejoras específicas de movilidad -- no solo que se completó un ciclo de terapia."
+      ],
+      "watch_out_for_es": [
+        "Los planes a menudo niegan la continuación de la fisioterapia señalando un 'programa de ejercicios' genérico o un 'programa de ejercicios en casa' ya probado. Sé específico sobre qué es mensurablemente diferente ahora que no lo era antes."
+      ]
+    },
+    "radiofrequency_ablation": {
+      "label": "Radiofrequency ablation",
+      "n_cases": 317,
+      "overturn_rate": 0.429,
+      "document_this": [
+        "Name the specific nerve or procedure (for example, basivertebral nerve ablation) and document reported pain relief from a prior diagnostic block -- vague descriptions are common in the denials that get upheld."
+      ],
+      "watch_out_for": [
+        "'Lack of documentation' and 'insufficient evidence of efficacy' are the standard reasons these are denied. Attach the specific clinical criteria your procedure meets, not a general statement that it helps."
+      ],
+      "label_es": "Ablación por radiofrecuencia",
+      "document_this_es": [
+        "Nombra el nervio o procedimiento específico (por ejemplo, ablación del nervio basivertebral) y documenta el alivio del dolor reportado por un bloqueo diagnóstico previo -- las descripciones vagas son comunes en las negaciones que se confirman."
+      ],
+      "watch_out_for_es": [
+        "'Falta de documentación' e 'insuficiente evidencia de eficacia' son los motivos estándar por los que se niegan estos casos. Adjunta los criterios clínicos específicos que cumple tu procedimiento, no una declaración general de que ayuda."
+      ]
+    },
+    "tms": {
+      "label": "Transcranial magnetic stimulation (TMS)",
+      "n_cases": 290,
+      "overturn_rate": 0.534,
+      "document_this": [
+        "Document every antidepressant tried, at what dose, for how long, and why each failed or wasn't tolerated. 'Multiple failed antidepressants' is the strongest documented winning factor here."
+      ],
+      "watch_out_for": [
+        "TMS is denied far more often for bipolar disorder specifically. If that's the diagnosis, get your psychiatrist to address it directly rather than relying on general depression criteria."
+      ],
+      "label_es": "Estimulación magnética transcraneal (TMS)",
+      "document_this_es": [
+        "Documenta cada antidepresivo probado, en qué dosis, por cuánto tiempo y por qué cada uno falló o no fue tolerado. 'Múltiples antidepresivos fallidos' es el factor ganador documentado más fuerte aquí."
+      ],
+      "watch_out_for_es": [
+        "La TMS se niega con mucha más frecuencia específicamente para el trastorno bipolar. Si ese es el diagnóstico, pide a tu psiquiatra que lo aborde directamente en lugar de depender de criterios generales de depresión."
+      ]
+    },
+    "inpatient_rehab": {
+      "label": "Inpatient rehabilitation",
+      "n_cases": 275,
+      "overturn_rate": 0.52,
+      "document_this": [
+        "If this follows substance use detoxification, say so explicitly -- substance-related inpatient rehab overturns notably more often than other reasons in this group.",
+        "Document specifically why inpatient, not subacute or outpatient, care was medically necessary."
+      ],
+      "watch_out_for": [
+        "'Subacute' and 'stable enough for a lower level of care' are the standard denial rationale. Address directly why a lower level wasn't safe."
+      ],
+      "label_es": "Rehabilitación hospitalaria",
+      "document_this_es": [
+        "Si esto sigue a una desintoxicación por uso de sustancias, dilo explícitamente -- la rehabilitación hospitalaria relacionada con sustancias se revoca notablemente más a menudo que otros motivos en este grupo.",
+        "Documenta específicamente por qué la atención hospitalaria, y no la subaguda o ambulatoria, era médicamente necesaria."
+      ],
+      "watch_out_for_es": [
+        "'Subagudo' y 'suficientemente estable para un nivel de atención más bajo' son el argumento estándar de negación. Aborda directamente por qué un nivel más bajo no era seguro."
+      ]
+    },
+    "private_duty_nursing": {
+      "label": "Nursing services (including private duty nursing)",
+      "n_cases": 214,
+      "overturn_rate": 0.621,
+      "document_this": [
+        "List the specific personal-care tasks needed (dressing, transfers, feeding) and the degree of dependence, rather than a general statement of need -- this is the strongest documented factor, and this category overturns more often than most in this corpus."
+      ],
+      "watch_out_for": [
+        "Plans very commonly deny this as 'custodial care,' a category many plans exclude by default. Counter that framing directly with the medical, skilled component of the need, not just the assistance itself."
+      ],
+      "label_es": "Servicios de enfermería (incluida la enfermería privada)",
+      "document_this_es": [
+        "Enumera las tareas específicas de cuidado personal necesarias (vestirse, transferencias, alimentación) y el grado de dependencia, en lugar de una declaración general de necesidad -- este es el factor documentado más fuerte, y esta categoría se revoca más a menudo que la mayoría en este conjunto de datos."
+      ],
+      "watch_out_for_es": [
+        "Los planes muy comúnmente niegan esto como 'cuidado custodial', una categoría que muchos planes excluyen por defecto. Contrarresta ese planteamiento directamente con el componente médico y especializado de la necesidad, no solo la asistencia en sí."
+      ]
+    },
+    "ambulance": {
+      "label": "Ambulance transport (including air ambulance)",
+      "n_cases": 160,
+      "overturn_rate": 0.425,
+      "document_this": [
+        "Document the specific medical risk that required ambulance transport -- injury severity, need for a trauma center, or a medical crisis such as an eating-disorder-related emergency."
+      ],
+      "watch_out_for": [
+        "'Stable' is the most common reason these are denied -- vague stability language in the record undercuts the case. If it was air ambulance specifically, expect the denial to argue ground transport should have sufficed; document why it wasn't safe or fast enough."
+      ],
+      "label_es": "Transporte en ambulancia (incluida ambulancia aérea)",
+      "document_this_es": [
+        "Documenta el riesgo médico específico que requirió el transporte en ambulancia -- gravedad de la lesión, necesidad de un centro de trauma, o una crisis médica como una emergencia relacionada con un trastorno alimentario."
+      ],
+      "watch_out_for_es": [
+        "'Estable' es la razón más común por la que se niegan estos casos -- el lenguaje vago de estabilidad en el expediente debilita el caso. Si fue ambulancia aérea específicamente, espera que la negación argumente que el transporte terrestre debería haber sido suficiente; documenta por qué no fue seguro o rápido."
+      ]
+    },
+    "advanced_imaging": {
+      "label": "Advanced imaging (MRI, CT, PET)",
+      "n_cases": 416,
+      "overturn_rate": 0.488,
+      "document_this": [
+        "Document what a prior, cheaper study (X-ray, ultrasound, a completed course of conservative treatment) already tried and did not resolve, and get the ordering physician to state in writing what specific clinical decision the advanced scan will change. This is the same pattern that wins in the main Diagnostic Imaging category, and it shows up here too.",
+        "If a lower-intensity option (a home exercise program, physical therapy, a targeted injection) was tried first without success, say so explicitly and attach the record of it -- reviewers who upheld denials in this group most often did so where that record was thin or missing."
+      ],
+      "watch_out_for": [
+        "PET and CT scans ordered for staging, surveillance, or an unclear abdominal/pelvic workup are the hardest of this group to win -- denials here lean on 'not generally accepted medical practice' or 'not consistent with accepted standards' language. If that's your situation, cite the specific clinical guideline (e.g. an NCCN or specialty-society guideline) that supports the scan for your exact diagnosis and stage, not just that a doctor ordered it."
+      ],
+      "label_es": "Imágenes avanzadas (RM, TC, PET)",
+      "document_this_es": [
+        "Documenta qué estudio previo y más económico (radiografía, ecografía, un tratamiento conservador ya completado) se probó y no resolvió, y pide al médico que ordena el estudio que indique por escrito qué decisión clínica específica cambiará el escáner avanzado. Este es el mismo patrón que gana en la categoría principal de Imágenes Diagnósticas, y también aparece aquí.",
+        "Si se probó primero una opción de menor intensidad (un programa de ejercicios en casa, fisioterapia, una inyección específica) sin éxito, dilo explícitamente y adjunta el registro de ello -- los revisores que confirmaron negaciones en este grupo lo hicieron con mayor frecuencia cuando ese registro era escaso o faltaba."
+      ],
+      "watch_out_for_es": [
+        "Los escáneres PET y TC ordenados para estadificación, vigilancia, o una evaluación abdominal/pélvica poco clara son los más difíciles de ganar en este grupo -- las negaciones aquí se apoyan en el lenguaje de 'práctica médica no generalmente aceptada' o 'no conforme con los estándares aceptados'. Si esa es tu situación, cita la guía clínica específica (por ejemplo, una guía de la NCCN o de una sociedad especializada) que respalde el escáner para tu diagnóstico y etapa exactos, no solo que un médico lo ordenó."
+      ]
+    }
+  }
+}

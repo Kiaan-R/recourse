@@ -1,0 +1,45 @@
+# Deployment config for Render (render.com), which has a usable free tier.
+#
+# Two things that will bite you if you skip the README:
+#
+# 1. The search index in index/ is about 120 MB. Either track it with Git LFS
+#    or uncomment the buildCommand below to regenerate it at deploy time from
+#    unified_harmonised.parquet.
+#
+# 2. The app holds the index in memory and needs roughly 1 GB. Render's free
+#    instance gives 512 MB and WILL be killed. Either use a paid instance, or
+#    run build_index.py with a smaller max_features to shrink the footprint.
+#
+# Deploy: push to GitHub, then New > Blueprint on Render and point it here.
+
+services:
+  - type: web
+    name: recourse
+    runtime: python
+    plan: starter          # free tier (512 MB) is not enough with the index loaded
+    region: oregon
+    buildCommand: |
+      pip install -r requirements.txt
+      # Uncomment if you are NOT committing index/ via Git LFS:
+      # python3 build_index.py
+    startCommand: uvicorn recourse_app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      # Feature 2 (deadline push reminders): without these, the app
+      # generates and persists a VAPID keypair to a local PEM file on first
+      # request, which works but gets wiped on every redeploy -- silently
+      # invalidating every existing browser subscription each time. Set
+      # these once so subscriptions survive redeploys: run
+      # `python3 push_store.py` locally (after the app has run at least
+      # once, so vapid_private_key.pem already exists) and paste its two
+      # printed lines into these values.
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        value: "mailto:CHANGE-ME@example.com"

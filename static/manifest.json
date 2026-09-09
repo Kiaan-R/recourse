@@ -1,0 +1,17 @@
+{
+  "name": "Recourse",
+  "short_name": "Recourse",
+  "description": "Find out if your health insurance denial can be appealed, your deadline, your odds, and draft an appeal letter.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f2f2f5",
+  "theme_color": "#ffffff",
+  "icons": [
+    {"src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/static/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -1,0 +1,68 @@
+# Source data (large, downloadable from the state portals — see README)
+independent-medical-review-imr-determinations-trends.csv
+peasadata.xlsx
+imrdatadictionary.pdf
+
+# Intermediate build artifacts (regenerate with the pipeline scripts)
+unified_appeals.parquet
+unified_appeals_scrubbed.parquet
+
+# Reports
+*_report.txt
+week1_report.txt
+w2r.log
+
+# 2026-09-09: unified_harmonised.parquet is 220 MB -- over GitHub's 100 MB
+# hard limit, would be rejected outright without Git LFS. Excluded rather
+# than set up LFS for it: it's only needed to *rebuild* index/ from
+# scratch (build_index.py), not to run the app -- the already-built
+# index/matrix.npz + meta.parquet + vocabulary.json below are what
+# actually get loaded at runtime, and those are committed directly.
+unified_harmonised.parquet
+
+# Embeddings (P3-3, optional retrieval enhancement): excluded from this
+# deploy specifically because the memory measurement showed even
+# embeddings-OFF peaks over Render's free-tier 512 MB limit, so
+# embeddings-ON was never going to fit anyway. requirements.txt (the
+# free-tier build) doesn't install onnxruntime/tokenizers either, so
+# these files would never be loaded even if present -- no reason to ship
+# 88 MB nothing will read. Re-add if a paid tier is chosen later.
+index/embeddings.npz
+index/embed_model/
+
+# Keep (loaded at runtime, no LFS needed -- both under GitHub's 100 MB limit):
+#   index/matrix.npz
+#   index/meta.parquet
+#   index/vocabulary.json
+
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.DS_Store
+.ipynb_checkpoints/
+
+# Local Claude Code project config/skills -- session tooling, not part of
+# the deployed app.
+.claude/
+
+# Push notifications (Feature 2): the VAPID private key must never be
+# committed, and the reminder queue is runtime state, not source.
+vapid_private_key.pem
+push_reminders.json
+
+# Community reports (Feature 3): the admin key must never be committed,
+# and the reports themselves are runtime user data, not source. Note:
+# community_guidelines.md IS committed -- it's the placeholder itself
+# that's meant to ship until Kiaan replaces it.
+admin_key.txt
+community_reports.json
+
+# Admin push notifications + the flag-abuse IP-hash salt (2026-08-23
+# security pass): the salt is a secret same as the keys above -- if it
+# ever leaked alongside the reports file, the IP hashes could be
+# dictionary-attacked back to real addresses. The subscription file is
+# runtime state (who gets alerted), not source, same as push_reminders.json.
+ip_hash_salt.txt
+admin_push_subs.json

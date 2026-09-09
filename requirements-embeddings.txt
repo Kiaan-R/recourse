@@ -1,0 +1,22 @@
+# Optional. P3-3's sentence-embeddings retrieval upgrade (see
+# recourse_engine.py's _similarity()/_embed_query() and build_embeddings.py).
+#
+# NOT in requirements.txt on purpose -- the app must run correctly without
+# these installed at all (falls back to pure TF-IDF, see
+# _EMBEDDINGS_AVAILABLE). Installing this is a real decision, not a default:
+# it adds a measured ~180 MB of steady-state memory to the running app
+# (onnxruntime + tokenizers + the self-hosted model, loaded, plus the
+# 103,606-case embedding matrix), on top of an app HANDOFF.md already flags
+# at 500 MB-1 GB without it. Render's free tier (512 MB) will not survive
+# this; a paid tier with more headroom likely will, but that's a hosting
+# decision for Kiaan to make, not something this file should force.
+#
+# To opt in:
+#   pip install -r requirements-embeddings.txt
+#   python build_embeddings.py     # one-time, ~103,606 cases, self-hosted
+#                                   # model already checked into index/embed_model/
+#
+# onnxruntime import order matters -- see the comment at the top of
+# recourse_engine.py before moving this import anywhere.
+onnxruntime==1.29.0
+tokenizers==0.23.1
