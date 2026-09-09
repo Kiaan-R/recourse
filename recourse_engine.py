@@ -53,6 +53,7 @@ except ImportError:
 import json
 import os
 import re
+import sqlite3
 from dataclasses import dataclass
 from datetime import date
 from typing import Optional
@@ -912,8 +913,25 @@ class RecourseEngine:
                                             ngram_range=(1, 2),
                                             stop_words="english")
             self.M = sp.load_npz(os.path.join(INDEX_DIR, "matrix.npz")).tocsr()
+            # 2026-09-09: meta.parquet used to carry the full ~700-char case
+            # excerpt for all 103,586 rows inline (a pandas `object` column
+            # of Python strings is 88 MB of the 120 MB this frame used to
+            # take, measured directly with df.memory_usage(deep=True)) even
+            # though at most ~5 of those excerpts are ever shown in a single
+            # request. Split out by migrate_snippets_to_sqlite.py: the text
+            # now lives on disk in snippets.db, looked up by row position
+            # only for the handful of rows actually returned, and the five
+            # low-cardinality text columns below (state/treatment_cat/
+            # diagnosis_cat/denial_reason/coverage_type -- 2 to 1,383 unique
+            # values each, never approaching 103,586) are `category` dtype
+            # instead of `object`, which pandas stores as small integer
+            # codes against a value table rather than repeating the string
+            # per row. Net effect: meta.parquet itself went from 20 MB to
+            # 0.3 MB. See build_index.py for the same split applied to any
+            # future from-scratch rebuild.
             self.meta = pd.read_parquet(os.path.join(INDEX_DIR, "meta.parquet"))
             assert self.M.shape[0] == len(self.meta), "index/meta row mismatch"
+            self._snippets_db_path = os.path.join(INDEX_DIR, "snippets.db")
             self.index = True
 
             # P3-3: index/meta.parquet (the trimmed frame above) never kept an
@@ -1556,6 +1574,30 @@ class RecourseEngine:
 
     # -- precedents ---------------------------------------------------------
 
+    def _snippets_for(self, row_ids) -> dict:
+        """Look up excerpt text for a small set of row positions from
+        snippets.db on disk, instead of keeping all 103,586 excerpts
+        resident in memory -- see the loader's own comment for why. Opens
+        a fresh connection per call rather than storing one on self:
+        sqlite3 connections aren't safe to share across the threads
+        FastAPI's sync route handlers run requests in, and this is only
+        ever a handful of rows (k<=5) per call, so the open/close
+        overhead is negligible next to the memory this avoids keeping
+        loaded permanently."""
+        row_ids = [int(i) for i in row_ids]
+        if not row_ids:
+            return {}
+        conn = sqlite3.connect(self._snippets_db_path)
+        try:
+            placeholders = ",".join("?" * len(row_ids))
+            rows = conn.execute(
+                f"SELECT row_id, text FROM snippets WHERE row_id IN ({placeholders})",
+                row_ids,
+            ).fetchall()
+            return dict(rows)
+        finally:
+            conn.close()
+
     def precedents(self, description: str, category: Optional[str] = None, k: int = 5):
         if not self.index or not description or len(description.split()) < 4:
             return []
@@ -1572,6 +1614,7 @@ class RecourseEngine:
             if len(same) >= max(3, k // 2):
                 hits = same
         hits = hits.head(k)
+        snippets = self._snippets_for(hits.index)
         return [
             {
                 "state": r["state"],
@@ -1579,9 +1622,9 @@ class RecourseEngine:
                 "category": r["treatment_cat"],
                 "outcome": "overturned" if r["overturned"] else "upheld",
                 "similarity": round(float(r["similarity"]), 3),
-                "excerpt": re.sub(r"\s+", " ", str(r["snippet"]))[:520].strip(),
+                "excerpt": re.sub(r"\s+", " ", str(snippets.get(idx, "")))[:520].strip(),
             }
-            for _, r in hits.iterrows()
+            for idx, r in hits.iterrows()
         ]
 
     def overturned_citations(self, description: str, category: Optional[str] = None, k: int = 3):
@@ -1610,15 +1653,16 @@ class RecourseEngine:
         else:
             chosen, sim_vals = pos[:k], [None] * min(k, len(pos))
         hits = self.meta.iloc[chosen]
+        snippets = self._snippets_for(hits.index)
         return [
             {
                 "state": r["state"],
                 "year": int(r["year"]) if pd.notna(r["year"]) else None,
                 "category": r["treatment_cat"],
                 "similarity": round(float(sim), 3) if sim is not None else None,
-                "excerpt": re.sub(r"\s+", " ", str(r["snippet"]))[:520].strip(),
+                "excerpt": re.sub(r"\s+", " ", str(snippets.get(idx, "")))[:520].strip(),
             }
-            for (_, r), sim in zip(hits.iterrows(), sim_vals)
+            for (idx, r), sim in zip(hits.iterrows(), sim_vals)
         ]
 
     # -- P2-8: rebut the denial, not the category ----------------------------

@@ -2419,8 +2419,15 @@ def test_privacy():
         # nothing to do with server-side persistence. Excluded so it doesn't
         # false-positive against the Python open() check below.
         src_no_js_cache_api = src.replace("caches.open(", "")
-        for bad in ["sqlite3", "psycopg", "pymongo", "to_csv", "to_parquet",
-                    "NamedTemporaryFile", "shutil.copy"]:
+        # 2026-09-09: sqlite3 is now a legitimate, read-only dependency of
+        # recourse_engine.py (see below) -- same "pre-shipped static asset,
+        # loaded read-only" exception already carved out for open() just
+        # below, not a weakening of the check. Still fully banned for the
+        # other three files, which have no legitimate reason to touch it.
+        banned = ["psycopg", "pymongo", "to_csv", "to_parquet",
+                  "NamedTemporaryFile", "shutil.copy"]
+        banned += [] if fname == "recourse_engine.py" else ["sqlite3"]
+        for bad in banned:
             check(f"{fname} does not persist user data ({bad})", bad not in src)
         if fname == "recourse_engine.py":
             # This module DOES open files -- but only to load pre-shipped
@@ -2432,6 +2439,22 @@ def test_privacy():
             import re
             write_modes = re.findall(r"""open\([^)]*['"][wax]""", src_no_js_cache_api)
             check(f"{fname} never opens a file in write mode", write_modes, [])
+            # Same reasoning for sqlite3, added 2026-09-09 (snippets.db --
+            # the case-excerpt text moved out of meta.parquet to shrink
+            # memory, see the loader's own comment): read-only against a
+            # pre-shipped static file is fine, the same way matrix.npz and
+            # meta.parquet already are -- what must never appear is a write
+            # or schema-mutating statement, which would mean something is
+            # persisting live request data instead of just looking up a
+            # static corpus by row id.
+            check("recourse_engine.py's sqlite3 usage is read-only (SELECT "
+                  "only) -- no INSERT/UPDATE/DELETE/CREATE/commit anywhere, "
+                  "which would mean it's writing instead of just looking up "
+                  "the pre-shipped case-excerpt corpus by row id",
+                  "sqlite3" in src
+                  and "INSERT" not in src and "UPDATE" not in src
+                  and "DELETE" not in src and "CREATE" not in src
+                  and ".commit(" not in src)
         else:
             check(f"{fname} does not persist user data (open()",
                   "open(" not in src_no_js_cache_api)

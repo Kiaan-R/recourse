@@ -17,7 +17,13 @@ Two lessons, both now permanent:
 WHAT IT SAVES (into ./index/)
   vocabulary.json   the TF-IDF vocabulary and IDF weights
   matrix.npz        the document-term matrix (scipy sparse, standard format)
-  meta.parquet      one row per case: state, year, category, outcome, snippet
+  meta.parquet      one row per case: state, year, category, outcome
+                     (category columns are `category` dtype, not `object`)
+  snippets.db       SQLite: row position -> the ~700-char excerpt text,
+                     looked up on disk for the handful of rows a given
+                     request actually returns, instead of keeping all
+                     103,586 excerpts in memory (2026-09-09, see
+                     RecourseEngine._snippets_for())
 
 Loading these and computing similarity by hand is a few lines, avoids pickle
 version fragility, and each piece can be inspected on its own.
@@ -33,6 +39,7 @@ import json
 import os
 import re
 import shutil
+import sqlite3
 import warnings
 
 warnings.filterwarnings("ignore")
@@ -140,9 +147,34 @@ def main():
                    "sublinear_tf": True}, f)
     sp.save_npz(os.path.join(STAGE, "matrix.npz"), M, compressed=True)
 
+    # 2026-09-09: the excerpt text used to live inline in meta.parquet as a
+    # plain `object` column -- 88 MB of this frame's 120 MB in memory
+    # (df.memory_usage(deep=True)), even though a request only ever
+    # displays ~5 of these 103,586 excerpts. It now goes into snippets.db
+    # (SQLite, row position -> text), read from disk on demand by
+    # RecourseEngine._snippets_for() for just the handful of rows a given
+    # request actually returns -- see that method's own comment. The five
+    # low-cardinality text columns below stay in meta.parquet but as
+    # `category` dtype (2 to 1,383 unique values each, nowhere near
+    # 103,586 rows) instead of `object`, since pandas then stores each
+    # value once against small per-row integer codes rather than
+    # repeating the string on every row.
     df["snippet"] = df["text"].str.slice(0, 700)
-    meta = df[["state", "year", "treatment_cat", "diagnosis_cat", "denial_reason",
-               "coverage_type", "overturned", "snippet"]]
+    db_path = os.path.join(STAGE, "snippets.db")
+    if os.path.exists(db_path):
+        os.remove(db_path)
+    conn = sqlite3.connect(db_path)
+    conn.execute("CREATE TABLE snippets (row_id INTEGER PRIMARY KEY, text TEXT NOT NULL)")
+    conn.executemany("INSERT INTO snippets (row_id, text) VALUES (?, ?)",
+                      enumerate(df["snippet"].astype(str)))
+    conn.commit()
+    conn.execute("VACUUM")
+    conn.close()
+
+    category_cols = ["state", "treatment_cat", "diagnosis_cat", "denial_reason", "coverage_type"]
+    meta = df[category_cols + ["year", "overturned"]].copy()
+    for c in category_cols:
+        meta[c] = meta[c].astype("category")
     meta.to_parquet(os.path.join(STAGE, "meta.parquet"), index=False,
                     compression="zstd")
 
@@ -157,7 +189,12 @@ def main():
         v2 = json.load(f)
     assert M2.shape[0] == len(meta2) == M.shape[0], "row count mismatch"
     assert len(v2["idf"]) == M2.shape[1], "vocab size mismatch"
-    print(f"  OK  matrix {M2.shape}  meta {meta2.shape}  vocab {len(v2['vocabulary']):,}")
+    conn2 = sqlite3.connect(db_path)
+    snippet_count = conn2.execute("SELECT COUNT(*) FROM snippets").fetchone()[0]
+    conn2.close()
+    assert snippet_count == M.shape[0], "snippets.db row count mismatch"
+    print(f"  OK  matrix {M2.shape}  meta {meta2.shape}  "
+          f"snippets {snippet_count:,}  vocab {len(v2['vocabulary']):,}")
 
     # quick retrieval quality check using plain dot products
     yv = meta2["overturned"].values
@@ -178,7 +215,7 @@ def main():
     # --- copy into the synced folder, then verify again -------------------
     print("Copying to workspace...")
     os.makedirs(DEST, exist_ok=True)
-    for name in ("vocabulary.json", "matrix.npz", "meta.parquet"):
+    for name in ("vocabulary.json", "matrix.npz", "meta.parquet", "snippets.db"):
         src, dst = os.path.join(STAGE, name), os.path.join(DEST, name)
         shutil.copyfile(src, dst)
         a, b = os.path.getsize(src), os.path.getsize(dst)
@@ -190,7 +227,7 @@ def main():
     sp.load_npz(os.path.join(DEST, "matrix.npz"))
     pd.read_parquet(os.path.join(DEST, "meta.parquet"))
     total = sum(os.path.getsize(os.path.join(DEST, n))
-                for n in ("vocabulary.json", "matrix.npz", "meta.parquet"))
+                for n in ("vocabulary.json", "matrix.npz", "meta.parquet", "snippets.db"))
     print(f"\nDone. Total index size: {total/1e6:.1f} MB (was 143 MB as one pickle)")
 
 

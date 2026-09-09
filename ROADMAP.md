@@ -668,6 +668,62 @@ Each one stops for verification. No exceptions.
 
 ---
 
+## P3-10 — Hosting (Render, free tier)
+
+**2026-09-09.** `render.yaml` had sat ready since mid-August, but the app was
+never actually measured, just estimated at "500 MB-1 GB" in `HANDOFF.md`.
+Kiaan asked for real numbers before spending money on it.
+
+**Measured (Windows, peak working set, after actually running a real
+search, not just idle after startup):**
+- Index + embeddings loaded (the local dev default): **710 MB**
+- Embeddings off: **545.6 MB** -- still over Render free tier's 512 MB,
+  so "just turn embeddings off" wasn't enough on its own.
+
+**Root cause, found by measuring which columns actually cost the memory
+(`df.memory_usage(deep=True)`), not guessing:** `meta.parquet` kept the
+~700-character excerpt text for all 103,586 cases in a pandas `object`
+column -- 88 MB of this one DataFrame's 120 MB -- even though any single
+request only ever displays about 5 of those excerpts (`precedents()`,
+`overturned_citations()`). The other five text columns (state,
+treatment_cat, diagnosis_cat, denial_reason, coverage_type) were also
+`object` dtype despite having 2 to 1,383 unique values across 103,586
+rows -- exactly what pandas' `category` dtype exists for.
+
+**Fix:** excerpt text moved to `index/snippets.db` (SQLite, row position ->
+text, 83 MB on disk), looked up on demand for only the rows a request
+actually returns (`RecourseEngine._snippets_for()`, a fresh connection per
+call -- sqlite3 connections aren't safe to share across FastAPI's sync
+request threads, and this is only ever k<=5 rows per call so open/close
+overhead is negligible). The five categorical columns converted to
+`category` dtype. Net effect on `meta.parquet` itself: 20 MB -> 0.3 MB.
+`build_index.py` updated to produce this same structure on any future
+from-scratch rebuild, not just this one-off migration.
+
+**Result: peak working set with embeddings off, same live-search test,
+dropped to 314-315 MB** -- comfortably under both Render's 512 MB limit and
+Kiaan's own "~450 MB on Windows is comfortable for Linux" bar. Free tier is
+viable.
+
+Verified: full suite 1075 passed 0 failed (one existing privacy test
+needed a real fix, not a weakening -- it banned `sqlite3` outright in
+`recourse_engine.py` as a proxy for "never persists user data"; extended
+with the same read-only exception already carved out for this file's
+`open()` calls, since the new usage is SELECT-only against a pre-shipped
+static file, same category as `matrix.npz`); a direct Python check that
+`precedents()`/`overturned_citations()` still return real excerpt text
+after the migration, not empty strings; live memory measurement before
+and after with the server actually running and a real request fired
+through it, not just imported and idle.
+
+**Deployment status:** local git repo created, first commit made
+(2026-09-09), the git basics explained to Kiaan as they happened since
+this was his first time using it. Not yet pushed to GitHub or deployed --
+that needs a GitHub account (Kiaan's to create, not something this session
+can do on his behalf) and then Render's free-tier blueprint pointed at it.
+
+---
+
 ## P3-9 — Medicare Advantage corpus (TARGET: MID-SEPTEMBER)
 
 **Kiaan's call, scheduled for mid-September.**
