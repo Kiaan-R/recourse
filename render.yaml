@@ -1,27 +1,40 @@
-# Deployment config for Render (render.com), which has a usable free tier.
+# Deployment config for Render (render.com).
 #
-# Two things that will bite you if you skip the README:
+# 2026-09-09 update: this used to say the free tier's 512 MB wouldn't be
+# enough (peak was measured at 545.6 MB with embeddings off) and set
+# plan: starter (Render's paid tier) to compensate. Since fixed properly --
+# case-excerpt text moved out of memory into index/snippets.db, looked up
+# on disk instead of loaded for all 103,586 rows at once (see ROADMAP.md's
+# P3-10 and RecourseEngine._snippets_for()) -- measured peak is now
+# 314-315 MB, comfortably under the free tier's 512 MB. plan changed to
+# free accordingly. embeddings.npz/embed_model/ are deliberately NOT in
+# this repo (see .gitignore) -- requirements.txt doesn't install
+# onnxruntime/tokenizers either, so embeddings never load here regardless;
+# turning them on would need a paid tier again (measured +165 MB) and is a
+# separate decision, not a default.
 #
-# 1. The search index in index/ is about 120 MB. Either track it with Git LFS
-#    or uncomment the buildCommand below to regenerate it at deploy time from
-#    unified_harmonised.parquet.
+# One more thing that will bite you if you skip the README: index/ is
+# committed directly (matrix.npz + the now-tiny meta.parquet +
+# vocabulary.json + snippets.db), not regenerated at build time -- the raw
+# unified_harmonised.parquet it was built from is 220 MB, over GitHub's
+# 100 MB hard limit, so it's excluded from the repo entirely. If you ever
+# need to rebuild the index from scratch, build_index.py still does that,
+# but the raw file has to exist locally to run it; it never gets committed.
 #
-# 2. The app holds the index in memory and needs roughly 1 GB. Render's free
-#    instance gives 512 MB and WILL be killed. Either use a paid instance, or
-#    run build_index.py with a smaller max_features to shrink the footprint.
-#
-# Deploy: push to GitHub, then New > Blueprint on Render and point it here.
+# Deploy: push to GitHub, then on Render use New > Web Service (NOT
+# Blueprint) and point it at this repo -- Blueprint deploys require a
+# card on file even for a free service, a plain Web Service does not.
+# Render will detect this file isn't being used via Blueprint and just
+# needs the build/start commands entered manually the first time; see
+# the dashboard fields below for what to paste where.
 
 services:
   - type: web
     name: recourse
     runtime: python
-    plan: starter          # free tier (512 MB) is not enough with the index loaded
+    plan: free
     region: oregon
-    buildCommand: |
-      pip install -r requirements.txt
-      # Uncomment if you are NOT committing index/ via Git LFS:
-      # python3 build_index.py
+    buildCommand: pip install -r requirements.txt
     startCommand: uvicorn recourse_app:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
