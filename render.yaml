@@ -38,8 +38,12 @@ services:
     startCommand: uvicorn recourse_app:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
+      # 3.12.4, not the original 3.11.9 -- this is the version the app has
+      # actually been developed and tested against all along; 3.11.9 was
+      # never verified this session and is just what the file happened to
+      # say. scipy==1.15.0 has proper wheels for 3.12, confirmed locally.
       - key: PYTHON_VERSION
-        value: "3.11.9"
+        value: "3.12.4"
       - key: PYTHONUNBUFFERED
         value: "1"
       # Feature 2 (deadline push reminders): without these, the app
