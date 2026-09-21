@@ -108,7 +108,7 @@ FERP_TERRITORIES = {"AS", "GU", "MP", "VI"}
 
 FERP_OUTAGE_NOTICE = (
     "The federal external review process is temporarily unavailable as of "
-    "July 1, 2026, per CMS -- don't assume your right has lapsed. File in "
+    "July 1, 2026, per CMS. Don't assume your right has lapsed. File in "
     "writing anyway, call your state insurance department, and follow your "
     "denial letter's instructions; your plan may use an independent review "
     "organization directly."
@@ -239,7 +239,7 @@ def all_states_for_form():
 NAIC_DIRECTORY = "https://content.naic.org/state-insurance-departments"
 SHIP_NATIONAL = {
     "name": "SHIP (State Health Insurance Assistance Program)",
-    "note": "Free, unbiased one-on-one Medicare counseling in every state -- "
+    "note": "Free, unbiased one-on-one Medicare counseling in every state, "
             "not just for appeals. Ask about your specific denial.",
     "phone": "1-877-839-2675",
     "website": "https://www.shiphelp.org/ships/",
@@ -253,16 +253,16 @@ NO_SURPRISES_HELP_DESK = {
 FIND_211 = {
     "name": "211",
     "note": "Free 24/7 call/text line covering 99% of the U.S. Trained "
-            "specialists connect you to help that's actually local -- "
+            "specialists connect you to help that's actually local, "
             "patient advocates, free/low-cost clinics, transportation, "
-            "and more -- for whatever your state contact above can't cover.",
+            "and more, for whatever your state contact above can't cover.",
     "phone": "211",
     "website": "https://www.211.org/",
 }
 LAWHELP = {
     "name": "LawHelp.org",
     "note": "National directory of free and low-cost legal aid, "
-            "organized by state -- useful if your appeal involves a "
+            "organized by state. Useful if your appeal involves a "
             "legal dispute, not just a medical one.",
     "phone": None,
     "website": "https://www.lawhelp.org/",
@@ -472,7 +472,7 @@ def contact_info(code: Optional[str]) -> Optional[dict]:
         "state": st.name, "verified": False, "warning": st.warning,
         "agency": f"{st.name}'s state insurance regulator",
         "phone": None, "website": NAIC_DIRECTORY,
-        "note": f"Not individually verified yet -- this is NAIC's own official "
+        "note": f"Not individually verified yet. This is NAIC's own official "
                 f"directory. Select {st.name} there to find the exact agency, "
                 f"phone number, and complaint form.",
     }

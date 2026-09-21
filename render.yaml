@@ -60,3 +60,13 @@ services:
         sync: false
       - key: VAPID_SUBJECT
         value: "mailto:CHANGE-ME@example.com"
+      # Anonymous usage counts (TelemetryDeck). Unset means analytics is off
+      # entirely -- no requests, and the privacy copy about it is hidden.
+      # Set TELEMETRYDECK_TEST_MODE=1 first to confirm signals arrive in the
+      # dashboard's test mode, then remove it.
+      - key: TELEMETRYDECK_APP_ID
+        sync: false
+      # Address shown on the About page (assembled in the browser, not in the markup).
+      # There is no default: leave this unset and the whole Contact section is hidden.
+      - key: RECOURSE_CONTACT_EMAIL
+        sync: false

@@ -29,19 +29,19 @@
     "do": [
       "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
       "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
-      "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+      "Attach objective evidence: test results, measurements, dates, durations. Specificity is what separates the appeals that win."
     ],
     "watch": [
-      "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+      "The most common reason appeals fail isn't that the treatment was wrong. It's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
     ],
     "label_es": "General",
     "do_es": [
       "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
       "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
-      "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+      "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones. La especificidad es lo que distingue a las apelaciones que ganan."
     ],
     "watch_es": [
-      "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+      "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado. Es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
     ]
   },
   "categories": {
@@ -62,7 +62,7 @@
       "watch_out_for": [
         "'No problem behaviors' is a common stated reason. Counter it by showing skill deficits and the function of current supports, not just behavior.",
         "This is one of the most frequently overturned categories in the data.",
-        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+        "The most common reason appeals fail isn't that the treatment was wrong. It's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
       ],
       "signals_when_won": [
         {
@@ -158,7 +158,7 @@
       "watch_out_for_es": [
         "'No hay comportamientos problemáticos' es un motivo declarado común. Contrarréstalo mostrando las deficiencias de habilidades y la función de los apoyos actuales, no solo el comportamiento.",
         "Esta es una de las categorías que más se revocan en los datos.",
-        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado. Es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
       ]
     },
     "Cancer care": {
@@ -172,10 +172,10 @@
       "document_this": [
         "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
         "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
-        "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+        "Attach objective evidence: test results, measurements, dates, durations. Specificity is what separates the appeals that win."
       ],
       "watch_out_for": [
-        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+        "The most common reason appeals fail isn't that the treatment was wrong. It's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
       ],
       "signals_when_won": [
         {
@@ -265,10 +265,10 @@
       "document_this_es": [
         "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
         "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
-        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones. La especificidad es lo que distingue a las apelaciones que ganan."
       ],
       "watch_out_for_es": [
-        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado. Es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
       ]
     },
     "Chiropractic & alt.": {
@@ -282,10 +282,10 @@
       "document_this": [
         "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
         "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
-        "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+        "Attach objective evidence: test results, measurements, dates, durations. Specificity is what separates the appeals that win."
       ],
       "watch_out_for": [
-        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+        "The most common reason appeals fail isn't that the treatment was wrong. It's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
       ],
       "signals_when_won": [],
       "signals_when_lost": [],
@@ -293,10 +293,10 @@
       "document_this_es": [
         "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
         "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
-        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones. La especificidad es lo que distingue a las apelaciones que ganan."
       ],
       "watch_out_for_es": [
-        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado. Es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
       ]
     },
     "Dental & orthodontic": {
@@ -314,7 +314,7 @@
       ],
       "watch_out_for": [
         "Soft tissue and gingival findings alone are commonly upheld as insufficient.",
-        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+        "The most common reason appeals fail isn't that the treatment was wrong. It's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
       ],
       "signals_when_won": [
         {
@@ -408,7 +408,7 @@
       ],
       "watch_out_for_es": [
         "Los hallazgos de tejido blando y encías por sí solos se confirman comúnmente como insuficientes.",
-        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado. Es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
       ]
     },
     "Diagnostic imaging": {
@@ -427,7 +427,7 @@
       ],
       "watch_out_for": [
         "Newer genomic and advanced-panel tests are upheld far more often than conventional imaging. Expect a harder fight.",
-        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+        "The most common reason appeals fail isn't that the treatment was wrong. It's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
       ],
       "signals_when_won": [
         {
@@ -522,7 +522,7 @@
       ],
       "watch_out_for_es": [
         "Las pruebas genómicas y de panel avanzado más nuevas se confirman con mucha más frecuencia que las imágenes convencionales. Espera una batalla más difícil.",
-        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado. Es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
       ]
     },
     "Durable medical equip.": {
@@ -536,10 +536,10 @@
       "document_this": [
         "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
         "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
-        "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+        "Attach objective evidence: test results, measurements, dates, durations. Specificity is what separates the appeals that win."
       ],
       "watch_out_for": [
-        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+        "The most common reason appeals fail isn't that the treatment was wrong. It's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
       ],
       "signals_when_won": [
         {
@@ -629,10 +629,10 @@
       "document_this_es": [
         "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
         "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
-        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones. La especificidad es lo que distingue a las apelaciones que ganan."
       ],
       "watch_out_for_es": [
-        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado. Es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
       ]
     },
     "Emergency & urgent care": {
@@ -646,10 +646,10 @@
       "document_this": [
         "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
         "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
-        "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+        "Attach objective evidence: test results, measurements, dates, durations. Specificity is what separates the appeals that win."
       ],
       "watch_out_for": [
-        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+        "The most common reason appeals fail isn't that the treatment was wrong. It's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
       ],
       "signals_when_won": [
         {
@@ -739,10 +739,10 @@
       "document_this_es": [
         "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
         "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
-        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones. La especificidad es lo que distingue a las apelaciones que ganan."
       ],
       "watch_out_for_es": [
-        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado. Es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
       ]
     },
     "Home health & long-term": {
@@ -762,7 +762,7 @@
       "watch_out_for": [
         "These denials are overturned around four times out of five when someone appeals. If you have been denied, the odds are strongly with you.",
         "The upheld cases turn on the reviewer concluding the plan 'acted reasonably' on the record it had. That usually means documentation was thin, not that the need was absent.",
-        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+        "The most common reason appeals fail isn't that the treatment was wrong. It's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
       ],
       "signals_when_won": [
         {
@@ -858,7 +858,7 @@
       "watch_out_for_es": [
         "Estas negaciones se revocan aproximadamente cuatro de cada cinco veces cuando alguien apela. Si te han negado, las probabilidades están fuertemente a tu favor.",
         "Los casos confirmados dependen de que el revisor concluya que el plan 'actuó razonablemente' con el expediente que tenía. Eso generalmente significa que la documentación era escasa, no que la necesidad no existiera.",
-        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado. Es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
       ]
     },
     "Inpatient hospital": {
@@ -878,7 +878,7 @@
       "watch_out_for": [
         "The phrase 'hemodynamically stable' in your chart is the most common reason these denials are upheld. If you were stable but still needed admission, your doctor needs to explain why.",
         "'Could have been managed at a lower level of care' and 'observation status' are the standard upheld rationales. Address them head-on.",
-        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+        "The most common reason appeals fail isn't that the treatment was wrong. It's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
       ],
       "signals_when_won": [
         {
@@ -974,7 +974,7 @@
       "watch_out_for_es": [
         "La frase 'hemodinámicamente estable' en tu expediente es la razón más común por la que se confirman estas negaciones. Si estabas estable pero aun así necesitabas la admisión, tu médico debe explicar por qué.",
         "'Podría haberse manejado en un nivel de atención más bajo' y 'estado de observación' son los argumentos estándar para confirmar la negación. Abórdalos de frente.",
-        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado. Es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
       ]
     },
     "Mental health": {
@@ -992,7 +992,7 @@
       ],
       "watch_out_for": [
         "Denials often argue the patient is 'stable enough' for outpatient. Address the specific risks that make that unsafe.",
-        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+        "The most common reason appeals fail isn't that the treatment was wrong. It's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
       ],
       "signals_when_won": [
         {
@@ -1086,7 +1086,7 @@
       ],
       "watch_out_for_es": [
         "Las negaciones a menudo argumentan que el paciente está 'suficientemente estable' para atención ambulatoria. Aborda los riesgos específicos que hacen que eso sea inseguro.",
-        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado. Es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
       ]
     },
     "Other": {
@@ -1100,10 +1100,10 @@
       "document_this": [
         "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
         "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
-        "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+        "Attach objective evidence: test results, measurements, dates, durations. Specificity is what separates the appeals that win."
       ],
       "watch_out_for": [
-        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+        "The most common reason appeals fail isn't that the treatment was wrong. It's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
       ],
       "signals_when_won": [
         {
@@ -1193,10 +1193,10 @@
       "document_this_es": [
         "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
         "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
-        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones. La especificidad es lo que distingue a las apelaciones que ganan."
       ],
       "watch_out_for_es": [
-        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado. Es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
       ]
     },
     "Pain management": {
@@ -1210,10 +1210,10 @@
       "document_this": [
         "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
         "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
-        "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+        "Attach objective evidence: test results, measurements, dates, durations. Specificity is what separates the appeals that win."
       ],
       "watch_out_for": [
-        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+        "The most common reason appeals fail isn't that the treatment was wrong. It's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
       ],
       "signals_when_won": [
         {
@@ -1303,10 +1303,10 @@
       "document_this_es": [
         "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
         "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
-        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones. La especificidad es lo que distingue a las apelaciones que ganan."
       ],
       "watch_out_for_es": [
-        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado. Es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
       ]
     },
     "Prescription drugs": {
@@ -1326,7 +1326,7 @@
       "watch_out_for": [
         "Formulary and 'preferred alternative' denials are among the hardest to overturn. You need documented failure or contraindication of the preferred drug, not a preference.",
         "Pain and opioid-related denials are overturned far less often than other drug categories. Expect a harder fight and document more.",
-        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+        "The most common reason appeals fail isn't that the treatment was wrong. It's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
       ],
       "signals_when_won": [
         {
@@ -1422,7 +1422,7 @@
       "watch_out_for_es": [
         "Las negaciones por formulario y 'alternativa preferida' están entre las más difíciles de revocar. Necesitas un fallo documentado o una contraindicación del medicamento preferido, no solo una preferencia.",
         "Las negaciones relacionadas con dolor y opioides se revocan con mucha menos frecuencia que otras categorías de medicamentos. Espera una batalla más difícil y documenta más.",
-        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado. Es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
       ]
     },
     "Reconstructive/plastic": {
@@ -1436,10 +1436,10 @@
       "document_this": [
         "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
         "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
-        "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+        "Attach objective evidence: test results, measurements, dates, durations. Specificity is what separates the appeals that win."
       ],
       "watch_out_for": [
-        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+        "The most common reason appeals fail isn't that the treatment was wrong. It's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
       ],
       "signals_when_won": [
         {
@@ -1529,10 +1529,10 @@
       "document_this_es": [
         "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
         "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
-        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones. La especificidad es lo que distingue a las apelaciones que ganan."
       ],
       "watch_out_for_es": [
-        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado. Es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
       ]
     },
     "Rehabilitation (outpt)": {
@@ -1546,10 +1546,10 @@
       "document_this": [
         "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
         "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
-        "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+        "Attach objective evidence: test results, measurements, dates, durations. Specificity is what separates the appeals that win."
       ],
       "watch_out_for": [
-        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+        "The most common reason appeals fail isn't that the treatment was wrong. It's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
       ],
       "signals_when_won": [
         {
@@ -1639,10 +1639,10 @@
       "document_this_es": [
         "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
         "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
-        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones. La especificidad es lo que distingue a las apelaciones que ganan."
       ],
       "watch_out_for_es": [
-        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado. Es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
       ]
     },
     "Substance use treatment": {
@@ -1656,10 +1656,10 @@
       "document_this": [
         "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
         "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
-        "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+        "Attach objective evidence: test results, measurements, dates, durations. Specificity is what separates the appeals that win."
       ],
       "watch_out_for": [
-        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+        "The most common reason appeals fail isn't that the treatment was wrong. It's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
       ],
       "signals_when_won": [
         {
@@ -1749,10 +1749,10 @@
       "document_this_es": [
         "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
         "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
-        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones. La especificidad es lo que distingue a las apelaciones que ganan."
       ],
       "watch_out_for_es": [
-        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado. Es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
       ]
     },
     "Surgery": {
@@ -1766,10 +1766,10 @@
       "document_this": [
         "Ask your plan in writing for the clinical rationale, the guideline applied, and what would get this approved. Almost nobody does this, and failing to answer is itself grounds for appeal.",
         "Get a letter of medical necessity that answers the plan's stated reason directly, not a general description of the condition.",
-        "Attach objective evidence: test results, measurements, dates, durations -- specificity is what separates the appeals that win."
+        "Attach objective evidence: test results, measurements, dates, durations. Specificity is what separates the appeals that win."
       ],
       "watch_out_for": [
-        "The most common reason appeals fail isn't that the treatment was wrong -- it's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
+        "The most common reason appeals fail isn't that the treatment was wrong. It's that the record didn't document it. Reviewers who upheld denials overwhelmingly cited the record as 'not showing' or 'failing to demonstrate' something; fix that gap and you've fixed the appeal."
       ],
       "signals_when_won": [
         {
@@ -1859,10 +1859,10 @@
       "document_this_es": [
         "Pídele a tu plan por escrito el razonamiento clínico, la guía aplicada y qué se necesitaría para aprobar esto. Casi nadie hace esto, y no responder es en sí mismo motivo de apelación.",
         "Consigue una carta de necesidad médica que responda directamente al motivo declarado por el plan, no una descripción general de la condición.",
-        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones -- la especificidad es lo que distingue a las apelaciones que ganan."
+        "Adjunta evidencia objetiva: resultados de pruebas, medidas, fechas, duraciones. La especificidad es lo que distingue a las apelaciones que ganan."
       ],
       "watch_out_for_es": [
-        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado -- es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
+        "La razón más común por la que las apelaciones fallan no es que el tratamiento estuviera equivocado. Es que el expediente no lo documentó. Los revisores que confirmaron negaciones citaron abrumadoramente que el expediente 'no muestra' o 'no logra demostrar' algo; corrige ese vacío y habrás corregido la apelación."
       ]
     }
   },
@@ -1872,7 +1872,7 @@
       "n_cases": 482,
       "overturn_rate": 0.359,
       "document_this": [
-        "Document specific fall risk and safety concerns, and exactly which daily activities (bathing, transfers, toileting) the patient cannot safely do without skilled help -- this is the strongest documented factor in cases like this.",
+        "Document specific fall risk and safety concerns, and exactly which daily activities (bathing, transfers, toileting) the patient cannot safely do without skilled help. This is the strongest documented factor in cases like this.",
         "Get the treating clinician to state explicitly why the need is skilled, not just supportive or convenient."
       ],
       "watch_out_for": [
@@ -1880,7 +1880,7 @@
       ],
       "label_es": "Atención en centro de enfermería especializada",
       "document_this_es": [
-        "Documenta el riesgo específico de caídas y las preocupaciones de seguridad, y exactamente qué actividades diarias (bañarse, transferencias, uso del baño) el paciente no puede realizar de forma segura sin ayuda especializada -- este es el factor documentado más fuerte en casos como este.",
+        "Documenta el riesgo específico de caídas y las preocupaciones de seguridad, y exactamente qué actividades diarias (bañarse, transferencias, uso del baño) el paciente no puede realizar de forma segura sin ayuda especializada. Este es el factor documentado más fuerte en casos como este.",
         "Pide al médico tratante que indique explícitamente por qué la necesidad es especializada, no solo de apoyo o conveniencia."
       ],
       "watch_out_for_es": [
@@ -1892,7 +1892,7 @@
       "n_cases": 392,
       "overturn_rate": 0.372,
       "document_this": [
-        "If this is whole-exome sequencing (WES) for an undiagnosed developmental or genetic condition, say so explicitly -- these overturn notably more often than cancer-genomic panel tests in this data.",
+        "If this is whole-exome sequencing (WES) for an undiagnosed developmental or genetic condition, say so explicitly. These overturn notably more often than cancer-genomic panel tests in this data.",
         "Document exactly what clinical decision a result would change, not just that a diagnosis is wanted."
       ],
       "watch_out_for": [
@@ -1900,7 +1900,7 @@
       ],
       "label_es": "Pruebas genéticas",
       "document_this_es": [
-        "Si esto es secuenciación del exoma completo (WES) para una condición del desarrollo o genética sin diagnosticar, dilo explícitamente -- estas se revocan notablemente más a menudo que las pruebas de panel genómico oncológico en estos datos.",
+        "Si esto es secuenciación del exoma completo (WES) para una condición del desarrollo o genética sin diagnosticar, dilo explícitamente. Estas se revocan notablemente más a menudo que las pruebas de panel genómico oncológico en estos datos.",
         "Documenta exactamente qué decisión clínica cambiaría un resultado, no solo que se desea un diagnóstico."
       ],
       "watch_out_for_es": [
@@ -1912,14 +1912,14 @@
       "n_cases": 356,
       "overturn_rate": 0.421,
       "document_this": [
-        "Document objective, measured progress -- range of motion in degrees, balance testing, specific mobility gains -- not just that a course of therapy was completed."
+        "Document objective, measured progress, range of motion in degrees, balance testing, specific mobility gains, not just that a course of therapy was completed."
       ],
       "watch_out_for": [
         "Plans often deny continued PT by pointing to a generic 'exercise program' or 'home exercise program' already tried. Be specific about what is measurably different now that wasn't before."
       ],
       "label_es": "Fisioterapia",
       "document_this_es": [
-        "Documenta el progreso objetivo y medido -- rango de movimiento en grados, pruebas de equilibrio, mejoras específicas de movilidad -- no solo que se completó un ciclo de terapia."
+        "Documenta el progreso objetivo y medido, rango de movimiento en grados, pruebas de equilibrio, mejoras específicas de movilidad, no solo que se completó un ciclo de terapia."
       ],
       "watch_out_for_es": [
         "Los planes a menudo niegan la continuación de la fisioterapia señalando un 'programa de ejercicios' genérico o un 'programa de ejercicios en casa' ya probado. Sé específico sobre qué es mensurablemente diferente ahora que no lo era antes."
@@ -1930,14 +1930,14 @@
       "n_cases": 317,
       "overturn_rate": 0.429,
       "document_this": [
-        "Name the specific nerve or procedure (for example, basivertebral nerve ablation) and document reported pain relief from a prior diagnostic block -- vague descriptions are common in the denials that get upheld."
+        "Name the specific nerve or procedure (for example, basivertebral nerve ablation) and document reported pain relief from a prior diagnostic block. Vague descriptions are common in the denials that get upheld."
       ],
       "watch_out_for": [
         "'Lack of documentation' and 'insufficient evidence of efficacy' are the standard reasons these are denied. Attach the specific clinical criteria your procedure meets, not a general statement that it helps."
       ],
       "label_es": "Ablación por radiofrecuencia",
       "document_this_es": [
-        "Nombra el nervio o procedimiento específico (por ejemplo, ablación del nervio basivertebral) y documenta el alivio del dolor reportado por un bloqueo diagnóstico previo -- las descripciones vagas son comunes en las negaciones que se confirman."
+        "Nombra el nervio o procedimiento específico (por ejemplo, ablación del nervio basivertebral) y documenta el alivio del dolor reportado por un bloqueo diagnóstico previo. Las descripciones vagas son comunes en las negaciones que se confirman."
       ],
       "watch_out_for_es": [
         "'Falta de documentación' e 'insuficiente evidencia de eficacia' son los motivos estándar por los que se niegan estos casos. Adjunta los criterios clínicos específicos que cumple tu procedimiento, no una declaración general de que ayuda."
@@ -1966,7 +1966,7 @@
       "n_cases": 275,
       "overturn_rate": 0.52,
       "document_this": [
-        "If this follows substance use detoxification, say so explicitly -- substance-related inpatient rehab overturns notably more often than other reasons in this group.",
+        "If this follows substance use detoxification, say so explicitly. Substance-related inpatient rehab overturns notably more often than other reasons in this group.",
         "Document specifically why inpatient, not subacute or outpatient, care was medically necessary."
       ],
       "watch_out_for": [
@@ -1974,7 +1974,7 @@
       ],
       "label_es": "Rehabilitación hospitalaria",
       "document_this_es": [
-        "Si esto sigue a una desintoxicación por uso de sustancias, dilo explícitamente -- la rehabilitación hospitalaria relacionada con sustancias se revoca notablemente más a menudo que otros motivos en este grupo.",
+        "Si esto sigue a una desintoxicación por uso de sustancias, dilo explícitamente. La rehabilitación hospitalaria relacionada con sustancias se revoca notablemente más a menudo que otros motivos en este grupo.",
         "Documenta específicamente por qué la atención hospitalaria, y no la subaguda o ambulatoria, era médicamente necesaria."
       ],
       "watch_out_for_es": [
@@ -1986,14 +1986,14 @@
       "n_cases": 214,
       "overturn_rate": 0.621,
       "document_this": [
-        "List the specific personal-care tasks needed (dressing, transfers, feeding) and the degree of dependence, rather than a general statement of need -- this is the strongest documented factor, and this category overturns more often than most in this corpus."
+        "List the specific personal-care tasks needed (dressing, transfers, feeding) and the degree of dependence, rather than a general statement of need. This is the strongest documented factor, and this category overturns more often than most in this corpus."
       ],
       "watch_out_for": [
         "Plans very commonly deny this as 'custodial care,' a category many plans exclude by default. Counter that framing directly with the medical, skilled component of the need, not just the assistance itself."
       ],
       "label_es": "Servicios de enfermería (incluida la enfermería privada)",
       "document_this_es": [
-        "Enumera las tareas específicas de cuidado personal necesarias (vestirse, transferencias, alimentación) y el grado de dependencia, en lugar de una declaración general de necesidad -- este es el factor documentado más fuerte, y esta categoría se revoca más a menudo que la mayoría en este conjunto de datos."
+        "Enumera las tareas específicas de cuidado personal necesarias (vestirse, transferencias, alimentación) y el grado de dependencia, en lugar de una declaración general de necesidad. Este es el factor documentado más fuerte, y esta categoría se revoca más a menudo que la mayoría en este conjunto de datos."
       ],
       "watch_out_for_es": [
         "Los planes muy comúnmente niegan esto como 'cuidado custodial', una categoría que muchos planes excluyen por defecto. Contrarresta ese planteamiento directamente con el componente médico y especializado de la necesidad, no solo la asistencia en sí."
@@ -2004,17 +2004,17 @@
       "n_cases": 160,
       "overturn_rate": 0.425,
       "document_this": [
-        "Document the specific medical risk that required ambulance transport -- injury severity, need for a trauma center, or a medical crisis such as an eating-disorder-related emergency."
+        "Document the specific medical risk that required ambulance transport. Injury severity, need for a trauma center, or a medical crisis such as an eating-disorder-related emergency."
       ],
       "watch_out_for": [
-        "'Stable' is the most common reason these are denied -- vague stability language in the record undercuts the case. If it was air ambulance specifically, expect the denial to argue ground transport should have sufficed; document why it wasn't safe or fast enough."
+        "'Stable' is the most common reason these are denied. Vague stability language in the record undercuts the case. If it was air ambulance specifically, expect the denial to argue ground transport should have sufficed; document why it wasn't safe or fast enough."
       ],
       "label_es": "Transporte en ambulancia (incluida ambulancia aérea)",
       "document_this_es": [
-        "Documenta el riesgo médico específico que requirió el transporte en ambulancia -- gravedad de la lesión, necesidad de un centro de trauma, o una crisis médica como una emergencia relacionada con un trastorno alimentario."
+        "Documenta el riesgo médico específico que requirió el transporte en ambulancia. Gravedad de la lesión, necesidad de un centro de trauma, o una crisis médica como una emergencia relacionada con un trastorno alimentario."
       ],
       "watch_out_for_es": [
-        "'Estable' es la razón más común por la que se niegan estos casos -- el lenguaje vago de estabilidad en el expediente debilita el caso. Si fue ambulancia aérea específicamente, espera que la negación argumente que el transporte terrestre debería haber sido suficiente; documenta por qué no fue seguro o rápido."
+        "'Estable' es la razón más común por la que se niegan estos casos. El lenguaje vago de estabilidad en el expediente debilita el caso. Si fue ambulancia aérea específicamente, espera que la negación argumente que el transporte terrestre debería haber sido suficiente; documenta por qué no fue seguro o rápido."
       ]
     },
     "advanced_imaging": {
@@ -2023,18 +2023,18 @@
       "overturn_rate": 0.488,
       "document_this": [
         "Document what a prior, cheaper study (X-ray, ultrasound, a completed course of conservative treatment) already tried and did not resolve, and get the ordering physician to state in writing what specific clinical decision the advanced scan will change. This is the same pattern that wins in the main Diagnostic Imaging category, and it shows up here too.",
-        "If a lower-intensity option (a home exercise program, physical therapy, a targeted injection) was tried first without success, say so explicitly and attach the record of it -- reviewers who upheld denials in this group most often did so where that record was thin or missing."
+        "If a lower-intensity option (a home exercise program, physical therapy, a targeted injection) was tried first without success, say so explicitly and attach the record of it. Reviewers who upheld denials in this group most often did so where that record was thin or missing."
       ],
       "watch_out_for": [
-        "PET and CT scans ordered for staging, surveillance, or an unclear abdominal/pelvic workup are the hardest of this group to win -- denials here lean on 'not generally accepted medical practice' or 'not consistent with accepted standards' language. If that's your situation, cite the specific clinical guideline (e.g. an NCCN or specialty-society guideline) that supports the scan for your exact diagnosis and stage, not just that a doctor ordered it."
+        "PET and CT scans ordered for staging, surveillance, or an unclear abdominal/pelvic workup are the hardest of this group to win. Denials here lean on 'not generally accepted medical practice' or 'not consistent with accepted standards' language. If that's your situation, cite the specific clinical guideline (e.g. an NCCN or specialty-society guideline) that supports the scan for your exact diagnosis and stage, not just that a doctor ordered it."
       ],
       "label_es": "Imágenes avanzadas (RM, TC, PET)",
       "document_this_es": [
         "Documenta qué estudio previo y más económico (radiografía, ecografía, un tratamiento conservador ya completado) se probó y no resolvió, y pide al médico que ordena el estudio que indique por escrito qué decisión clínica específica cambiará el escáner avanzado. Este es el mismo patrón que gana en la categoría principal de Imágenes Diagnósticas, y también aparece aquí.",
-        "Si se probó primero una opción de menor intensidad (un programa de ejercicios en casa, fisioterapia, una inyección específica) sin éxito, dilo explícitamente y adjunta el registro de ello -- los revisores que confirmaron negaciones en este grupo lo hicieron con mayor frecuencia cuando ese registro era escaso o faltaba."
+        "Si se probó primero una opción de menor intensidad (un programa de ejercicios en casa, fisioterapia, una inyección específica) sin éxito, dilo explícitamente y adjunta el registro de ello. Los revisores que confirmaron negaciones en este grupo lo hicieron con mayor frecuencia cuando ese registro era escaso o faltaba."
       ],
       "watch_out_for_es": [
-        "Los escáneres PET y TC ordenados para estadificación, vigilancia, o una evaluación abdominal/pélvica poco clara son los más difíciles de ganar en este grupo -- las negaciones aquí se apoyan en el lenguaje de 'práctica médica no generalmente aceptada' o 'no conforme con los estándares aceptados'. Si esa es tu situación, cita la guía clínica específica (por ejemplo, una guía de la NCCN o de una sociedad especializada) que respalde el escáner para tu diagnóstico y etapa exactos, no solo que un médico lo ordenó."
+        "Los escáneres PET y TC ordenados para estadificación, vigilancia, o una evaluación abdominal/pélvica poco clara son los más difíciles de ganar en este grupo. Las negaciones aquí se apoyan en el lenguaje de 'práctica médica no generalmente aceptada' o 'no conforme con los estándares aceptados'. Si esa es tu situación, cita la guía clínica específica (por ejemplo, una guía de la NCCN o de una sociedad especializada) que respalde el escáner para tu diagnóstico y etapa exactos, no solo que un médico lo ordenó."
       ]
     }
   }

@@ -322,7 +322,7 @@ CURATED = {
         "match": ["pain manag"],
         "label": "Pain management",
         "do": [
-            "Document functional impact -- what the pain prevents -- not just a pain "
+            "Document functional impact, what the pain prevents, not just a pain "
             "score.",
             "Record conservative treatments already tried and their outcomes.",
         ],

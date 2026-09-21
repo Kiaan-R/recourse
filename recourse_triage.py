@@ -234,7 +234,7 @@ def triage(case: Case, today: Optional[date] = None) -> TriageResult:
             route=Route.PROVIDER_BILLING,
             headline="External review probably will not accept this.",
             explanation=(
-                "Independent reviewers only decide clinical questions -- whether care "
+                "Independent reviewers only decide clinical questions. Whether care "
                 "was medically necessary, appropriate, or experimental. Administrative "
                 "disputes, like being given wrong information, are routinely rejected "
                 "as outside their authority."
@@ -283,7 +283,7 @@ def triage(case: Case, today: Optional[date] = None) -> TriageResult:
             headline="Hard truth: external review usually cannot fix an exclusion.",
             explanation=(
                 "If your plan document flatly excludes this benefit, an independent "
-                "reviewer has no authority to add coverage -- they decide medical "
+                "reviewer has no authority to add coverage. They decide medical "
                 "necessity, not what your plan should cover. This is the most common "
                 "reason a well-argued appeal fails."
             ),
@@ -312,7 +312,7 @@ def triage(case: Case, today: Optional[date] = None) -> TriageResult:
                 route=Route.NEEDS_INTERNAL_FIRST,
                 headline="You have a real case. Do the internal appeal first.",
                 explanation=(
-                    "This is a clinical denial -- exactly what independent reviewers "
+                    "This is a clinical denial. Exactly what independent reviewers "
                     "decide. File your internal appeal first: deadlines are shorter "
                     "(often 60 days), and only the written process counts."
                 ),
@@ -321,7 +321,7 @@ def triage(case: Case, today: Optional[date] = None) -> TriageResult:
                     "your denial letter.",
                     "Request in writing: the clinical rationale, the guideline used, "
                     "and what additional information would get it approved. You're "
-                    "entitled to all three -- failing to provide them is grounds for "
+                    "entitled to all three. Failing to provide them is grounds for "
                     "overturning the denial.",
                     "Ask your doctor for a letter of medical necessity that speaks to "
                     "the specific criteria in the denial.",

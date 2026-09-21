@@ -724,6 +724,88 @@ can do on his behalf) and then Render's free-tier blueprint pointed at it.
 
 ---
 
+## P3-11 — Usage counts, About page, CAC cover image
+
+**2026-09-19.** The competition story Kiaan wants is "100+ real users and a named partner org," which needs a way to actually count users, a page saying who built this and where the data comes from, and a Congressional App Challenge cover image. No org replied to the outreach emails after a week, so this went ahead independently.
+
+**Analytics: TelemetryDeck, off unless configured.**
+- **Vendor choice, checked rather than assumed:** Plausible has no free tier (30-day trial, then $9/mo, and funnels need the $19/mo Business plan). TelemetryDeck's free plan was **cut from 100,000 to 50,000 signals a month for new accounts on July 1, 2026** (read from their own pricing post, because the search snippet said 100k and was stale). About 10 signals a visit means roughly 5,000 visits a month before the free plan runs out.
+- **A ~40-line client instead of their SDK or script tag.** The app self-hosts everything else, so no third-party script. The wire format was read from the official SDK source (v2.0.4, MIT, 6.5 KB): `{clientUser, sessionID, appID, type, telemetryClientVersion, payload?, isTestMode?}` POSTed to `nom.telemetrydeck.com/v2/`. That's a second disclosed third-party contact after the OpenStreetMap map tiles.
+- **What can leave the device:** 8 fixed signal names (`AppOpened`, `TabViewed`, `CheckStarted`, `CheckSubmitted`, `ResultsShown`, `BuildStarted`, `LetterCopied`, `LetterPrinted`), each at most once per visit. The only payload is the tab name on `TabViewed`, from a fixed list. Never a form value, letter text, category, state, URL, referrer, or IP. Anything not on the allow-list is dropped in code.
+- **Counting users:** TelemetryDeck's script-tag mode only recognizes a person within a single day, so a returning user would count as new every day. Instead a random ID is made on the device (`recourse_analytics_id`, localStorage) and only its SHA-256 hash is sent, so "users" means distinct browsers, accurately across days. That ID needs disclosure and an off switch, so both exist: Settings → Privacy has a toggle (turning it off deletes the stored ID), and Do Not Track / Global Privacy Control are honored. Nothing is sent in an insecure context.
+- **Off unless configured:** no `TELEMETRYDECK_APP_ID` env var means no requests at all, and the privacy copy about analytics is hidden too, so a fork or a dev run never claims something it isn't doing. `TELEMETRYDECK_TEST_MODE=1` marks signals as test signals.
+- **Funnel:** `AppOpened` → `CheckStarted` → `CheckSubmitted` → `ResultsShown` → `BuildStarted` → `LetterCopied`/`LetterPrinted`. Completion rate is users with a letter action divided by users with `ResultsShown`.
+
+**Verified two ways.** Static tests pin the allow-lists, the single hostname, the request shape, and that the analytics code never touches page or form content. Then live, with `fetch` stubbed so nothing real was sent: typed a fake name, SSN, drug, and address into both text areas, ran Check → Build → copy → print. 10 requests, all to TelemetryDeck only, every key and type on the allow-list, payloads only tab names, `clientUser` equal to the SHA-256 of the stored ID and not the ID itself, none of the typed text anywhere, no cookies. Opt-out: 0 sent while off and the ID deleted, re-enabling starts a fresh hash. **Not verified:** actual delivery to TelemetryDeck, which needs Kiaan's own account. Set `TELEMETRYDECK_TEST_MODE=1` first and confirm signals show in the dashboard's test mode before trusting the numbers.
+
+**About page** (`#about`, reachable from the Check footer and Settings, in English and Spanish). Every factual claim on it was checked against the repo or the live data: "more than 103,000" and "California and New York only" are asserted by test against the loaded index (the `state` column has exactly two values); all four outside links returned 200 (the CA dataset's real slug ends `-trend`, the "corrected" `-trends` 404s; DMHC's own site and eCFR block bots so they're left out, and Cornell LII carries the two federal rules); the AI wording matches how the app works (a standard statistical model for odds, no language model writes anything). It states the Spanish version is an unreviewed first draft, and that the app is free and noncommercial.
+- **License term worth Kiaan's own read:** the CA data page says noncommercial use is fine, commercial needs approval, and users "shall not have the right to alter, enhance, or otherwise modify the data." The page says treatments are grouped into categories and excerpts are shortened but not reworded, and it does not claim compliance or endorsement either way.
+- **Personal details:** first name and state only, no last name, no invented backstory (add a real one if there is one). The contact address comes from `RECOURSE_CONTACT_EMAIL` (as of 2026-09-20 there is no default: unset means the Contact section is hidden) and is assembled in the browser, not written into the markup, to keep scrapers off it. It becomes public the moment this is deployed.
+
+**A bug found while checking the About layout:** `#advocate-banner` had `class="hidden"` but computed `display:flex`, because its own ID-selector rule out-ranked `.hidden`. So a 62px "View caseload" strip has shown on every screen for every user, with Advocate mode off. That is very likely the real source of "it's unclear how Caseload works" (P3-8, 2026-09-07). Fixed with one rule, regression test added.
+
+**CAC cover image:** three 600x800 JPEGs in `submission/` (script kept in the session scratchpad): A shield with the app's checkmark (recommended: biggest shapes and highest contrast, stays legible at 90x120), C denied-stamp-to-green-check (best story, but the red stamp draws the eye first), B odds ring (weakest: white background, and a specific "64%" on a cover can read as a promise). Aside found while doing this: `static/fonts/geist-*.woff2` are 40-character subsets with no letters, so the app's body text actually renders in the system font, not Geist as the design doc says. The covers use the full open-source Geist instead.
+
+**Cover, follow-up 2026-09-20:** Kiaan picked the v2 inset shield (white, teal inset outline) and asked for the round-capped checkmark back, so the flat-cut check was reversed on purpose. Final: `submission/cover-v3-inset-round.jpg` (600x800 RGB JPEG, asserted), with `cover-v3-preview.png` comparing it to v2 at full size, 150x200, and 90x120. The v2 files stay for comparison.
+
+**Still open:** create the TelemetryDeck account, set `TELEMETRYDECK_APP_ID` on Render (test mode first); decide whether to set a public contact address at all (none by default now); deploy. Nothing from this entry is committed or pushed yet.
+
+Full suite: 1129 passed, 0 failed (54 new checks).
+
+---
+
+## P3-12 -- What you can do instead (built 2026-09-20, waiting on Kiaan to verify)
+
+**The problem:** roughly half of triage outcomes are not appealable (a flat plan exclusion, a billing error, a surprise bill, a Medicaid patient who can't legally be billed), and each of those used to end at "your denial isn't appealable" and a closed tab. Every one of those routes now ends in real help, and Find Help has the same resources.
+
+**What shows up, by route** (`recourse_resources.py`, `groups_for()`; the rule is "the relevant ones, never all of them"):
+
+| Situation | Groups shown, in order |
+|---|---|
+| Plan exclusion, **drug** | patient assistance, then lower-price options, then health centers |
+| Plan exclusion, **any other category** (procedure, stay, therapy, equipment...) | hospital charity care, then health centers |
+| Plan exclusion, **category not given** | charity care, health centers, then patient assistance (in case it was a medicine) |
+| Billing/coding error, surprise bill | hospital charity care (what's left if the bill stands) |
+| **Medicaid, billed anyway** | "who to call" only |
+| External review, internal appeal first | nothing extra, they already end in an appeal |
+
+Find Help shows all five groups, and picking or detecting a state fills in the state-specific links.
+
+**Every link was loaded and read on 2026-09-20 before it went in** (`verified_on` plus a `checked` note per resource in the data file). What changed from the brief because of that:
+- **The Medicine Assistance Tool address is dead.** `medicineassistancetool.org` refused connections from three independent routes (this machine, the fetch service, the in-app browser). PhRMA moved it: `mat.org` redirects to **americasmedicines.com**, which loads and describes itself as the same kind of tool. That is what ships, described as "used to be called the Medicine Assistance Tool."
+- **RxAssist is not run by Brown University.** RxVantage bought it in 2012, the footer says (c) 2026 RxVantage, and it's labeled "Company." It still works (database search and application forms load).
+- **Not shipped, on purpose** (kept in `NOT_SHIPPED` so nobody re-adds them by accident): Cost Plus Drugs (real and live, but nothing on the site says which states it ships to), GoodRx (homepage loads, deeper pages return "Access denied," and it pushes paid plans), SingleCare (403).
+- **HRSA's finder takes a ZIP code and nothing else.** No state or city link exists (read from the app's own code, and the site's own widget submits `?zip=`). So the state we know shapes the wording ("Search near a ZIP code in North Carolina") and the ZIP is the one thing a person types. It's used only to build the link to HRSA's site: not stored, not sent to Recourse's server, not part of any analytics signal (there's a test for each).
+- **State drug programs are not a general benefit.** Medicare.gov's official list has 47 jurisdictions, and North Carolina's is HIV/AIDS only. So the copy never promises one; it says many are limited to certain groups. States Medicare.gov doesn't list (AK, HI, NE, OK, WV) are told so, with a pointer to SHIP.
+- **Dollar For publishes a charity-care law sheet for each of the 50 states** (not DC or territories), and all 50 URLs were loaded. The link names the state.
+
+**Wording that differs from the brief, deliberately:**
+- Section 501(r) is part of the **tax code** (the IRS page is the source), added by the Affordable Care Act. The copy says both.
+- It does **not** promise free care at some income level. The IRS page says a nonprofit hospital must have a written financial assistance policy, publicize it, and not charge people who qualify more than insured patients are generally billed. Each hospital sets its own cutoffs, and Dollar For's own FAQ says the same. The leverage is real ("the hospital is required to have this policy"), but so is "the hospital decides."
+- The Medicaid path says **"generally not allowed,"** not "illegal." 42 CFR 447.15 (read on eCFR) requires participating providers to accept Medicaid's payment as payment in full, but it doesn't cover a provider that doesn't take Medicaid or a service Medicaid doesn't cover. The copy says so and points to the people who can confirm.
+- The CFPB card says it takes complaints about **debt collection and credit reports**, because that's what its page lists. It never says "medical billing."
+
+**Reframing:** the About page (subhead, why paragraph, what-it-does list, contact line), the page title, the app manifest description, and the Find Help subhead now say "underinsured" or "a denial or a bill you can't pay" instead of only "denial." The Check tab and its results stay "denial" because that is literally what they're about. The four existing About/Find Help strings I edited got matching Spanish edits so the two languages don't disagree.
+
+**Strings and Spanish:** every new string is an `alt_` key in `I18N.en` and goes through `tr()`; there is no Spanish for any of them (per Kiaan). The en/es parity test now allows exactly the `alt_` prefix to be English-only and nothing else, and a second test pins the `alt_` set to exactly what the data needs (no missing, no orphans), so it can't grow silently. 64 keys are pending. When the Spanish is written, nothing in the test needs to change. Until then a Spanish-mode user sees these in English.
+
+**Tests:** 162 new checks (suite total below). The routing is checked as a table and against **729 real triage() runs** (every plan type, denial wording, category, and appeal-filed state): no non-appeal outcome is left without groups, and no appeal outcome gets the section. Then eight deliberate breakages (a route left empty, an appeal route leaking, groups reordered, an http link, a host that failed verification, the Medicare list edited, a resource in two groups, a resource with no verification note) were each caught by a specific check. Live in the browser: all seven route/state combinations rendered as designed, the ZIP form rejected empty/short/letters and opened exactly `https://findahealthcenter.hrsa.gov/?zip=27601` for a valid one with nothing fetched or stored, every touch target measured at or above 44px, no horizontal overflow at 375px, no console errors, language switch redraws without breaking.
+
+**Not verified:** anything on Kiaan's real phone; and the links themselves, which can change. The tests can't load other people's websites, so freshness is a human job: re-load each link before the Oct 26 submission and every few months after, then update `VERIFIED_ON` (the test suite prints a note once it's over 120 days old). LawHelp.org and NAAG block scripted requests, so only a real browser can check those two. The page shows visitors the date the links were last checked.
+
+Full suite: 1311 passed, 0 failed (the triage self-tests still pass on their own).
+
+**Follow-up, same day:** the About page no longer says who made the app (name, "Who made this," and the first-person wording are gone, in both languages), and the personal address is out of the code. The pasted Settings privacy, map, and Find Help text was rewritten: the map note used to claim OpenStreetMap was the only outside contact, which stopped being true when usage counts arrived, and the first privacy line said typed text is never "sent" when it is read in memory and not stored. Kiaan's rule is commas or periods, never `--` as a stand-in for an em dash, so all 247 double hyphens in visible text (page, both languages, triage and checklist text, the letter's RE line) were rewritten and a test now fails if one comes back. **Desktop tab colors, exactly what was done (2026-09-20).** The phone's bottom bar has a color per tab; the desktop top tabs were plain gray text. Changes, all in `recourse_app.py`:
+- Each desktop tab got its identity class (`t-check`, `t-build`, `t-explore`, `t-community`, `t-findhelp`) and reuses the phone's tokens: `--accent`, `--good`, `--info`, `--warn`, `--pink`, with `--nav-*-dim` for the idle shade. Dark mode and colorblind mode follow automatically because they redefine those tokens.
+- Idle tabs show a 3px bar in their dim color under the label. It is a background layer inside 5px of reserved bottom padding, not an overlay, so it can never sit on top of the words. First version used a positioned overlay; measuring at 700px wide (where labels wrap to two lines) showed it could touch the second line, so it was replaced. A `white-space:nowrap` attempt was tried and undone because it made the top bar overflow at about 700px; wrapping labels are the pre-existing behavior and the reserved padding handles them (text bottom 42px, bar top 46px, on every tab).
+- The active tab is filled with its full identity color and its letters use `--accent-contrast`, which is white in light mode. In dark mode the identity colors are light pastels, so `--accent-contrast` there is near-black, since white on those would be about 2:1. Measured contrast of the active tab: light mode 10.1, 8.0, 10.1, 5.9, 9.2 (Check, Build, Explore, Community, Find help); dark mode 9.6 to 10.0. The idle bar is hidden on the active tab because the filled pill is the indicator.
+- Not changed: the phone bottom bar, tab order, sizes, or any other page.
+- Tests (section 34): each tab's class and color tokens, the bar is a background layer with reserved padding and no `::after` overlay, no `nowrap`, and the active tab uses the full color with `--accent-contrast`.
+
+Nothing from this entry is committed or pushed. It adds one new file, `recourse_resources.py`, which has to go into the commit or the deploy will fail on import.
+
+---
+
 ## P3-9 — Medicare Advantage corpus (TARGET: MID-SEPTEMBER)
 
 **Kiaan's call, scheduled for mid-September.**

@@ -1838,9 +1838,19 @@ def test_p3_5_translation(eng):
     i18n_src = html[html.index("const I18N = {"):html.index("\nlet currentLang")]
     en_keys = set(re.findall(r'^\s{4}(\w+):', i18n_src.split("es: {")[0], re.M))
     es_keys = set(re.findall(r'^\s{4}(\w+):', i18n_src.split("es: {")[1], re.M))
+    # 2026-09-20, Kiaan: the "What you can do instead" feature ships with NO
+    # Spanish yet, on purpose. Those keys all start with alt_ (see
+    # test_alternatives() for the check that pins exactly which keys that is),
+    # and the alt_ prefix is the ONLY thing allowed to be English-only here --
+    # so this still catches a forgotten string anywhere else. When the Spanish
+    # for them is written, nothing in this test needs to change: an alt_ key
+    # that does have an es[key] just stops being pending.
+    PENDING_SPANISH_PREFIX = "alt_"
+    pending_es = {k for k in en_keys if k.startswith(PENDING_SPANISH_PREFIX) and k not in es_keys}
     check("every I18N.en key has a matching I18N.es key -- no string "
-          "silently missing its translation",
-          en_keys, es_keys)
+          "silently missing its translation (except the documented "
+          "English-only alt_ block, Kiaan's 'no Spanish yet')",
+          en_keys - pending_es, es_keys)
     check("...and this is a real, non-trivial set, not an empty/trivial "
           "match hiding a parsing bug in the check above",
           len(en_keys) >= 30)
@@ -3356,7 +3366,7 @@ def test_maps():
     check("state map SVG has an accessible role/label",
           'id="state-map"' in html and 'role="img"' in html)
     check("state paths are keyboard-focusable", 'tabindex="0"' in html and 'role="button"' in html)
-    check("find-help map discloses the one live third-party request (OSM tiles)",
+    check("find-help map discloses its live third-party request (OSM tiles)",
           "OpenStreetMap" in html)
     check("map pins meet the 44px touch-target floor", "iconSize: [44, 44]" in html)
     check("sw.js caches the map assets for offline use",
@@ -3422,6 +3432,12 @@ def test_advocate_mode():
     from recourse_app import render_page
 
     html = render_page()
+    check('the advocate banner really hides when it has .hidden -- its own '
+          'ID-selector display:flex used to out-rank the .hidden class, so a '
+          '"View caseload" strip showed on every screen for users who never '
+          'turned advocate mode on (found 2026-09-19 via a computed-style '
+          'check: class="hidden" but display:flex)',
+          '#advocate-banner.hidden{display:none}' in html)
     check('advocate mode toggle exists in Settings',
           'id="advocate-mode-toggle"' in html)
     check('advocate mode toggle is NOT checked by default (off by default)',
@@ -3447,9 +3463,9 @@ def test_advocate_mode():
           'at a fixed column, so "same way:" straddles a newline+indent in '
           'the raw string -- same class of false failure noted elsewhere '
           'in this file.)',
-          "Advocate mode's caseload and client labels work the same way:"
+          "Advocate mode works the same way for its caseload and client labels:"
           in " ".join(html.split())
-          and "saved on this device only, never sent to us" in html)
+          and "saved on this device only and never sent to us" in " ".join(html.split()))
     # Reuses Check's own triage output rather than a second intake form --
     # confirm the wiring is really there, not just the button.
     check('addToCaseload reads the same lastDeadlineInfo Check already computed',
@@ -3650,6 +3666,9 @@ def test_p2_4_hardening():
         line for line in script.splitlines()
         if re.search(r"(?<!JSON)fetch\(", line) and is_real_code(line)
         and "r = await fetch(url, {...options, signal: controller.signal});" not in line
+        # The one deliberate exception: fire-and-forget analytics to a fixed
+        # third-party URL constant, with its own timeout, nothing awaits it.
+        and "return fetch(ANALYTICS_URL, {method: 'POST', mode: 'cors'," not in line
     ]
     check("no bare fetch() calls remain outside fetchJSON's own implementation",
           raw_fetch_lines, [])
@@ -3836,7 +3855,7 @@ def test_p2_5_accessibility():
     # immediately instead of mid-swipe past the main landmark boundary.
     check("every .view-h1 is programmatically focusable (tabindex=\"-1\") "
           "so showView() can move focus to it",
-          html.count('class="view-h1" tabindex="-1"') == 6)
+          html.count('class="view-h1" tabindex="-1"') == 7)  # 6 views + About
     check("showView() focuses the new view's heading after switching",
           re.search(
               r"function showView\(name\)\{.*?"
@@ -4024,7 +4043,7 @@ def test_p2_2_status_pipeline():
     # -- feeds into Community reporting on Resolved -----------------------
     check("reaching Resolved requires recording an outcome in the same "
           "click, not a separate step someone can skip",
-          "Mark resolved -- won" in html and "Mark resolved -- lost" in html)
+          "Mark as won" in html and "Mark as lost" in html)
     check("the resolved-case-to-Community handoff prefills category, "
           "state, plan, and outcome from the case record",
           "function startOutcomeReportFromCase" in html
@@ -4041,6 +4060,749 @@ def test_p2_2_status_pipeline():
           "actual option values)",
           "categoryValue: (lastAssessBody && lastAssessBody.treatment_category)" in html
           and html.count("categoryValue: (lastAssessBody") == 2)
+
+
+def _js_string_spans(src):
+    """(start, end) of each string/template literal's content in JS source, skipping
+    comments and regex literals. Good enough to tell text from code."""
+    i, n, prev = 0, len(src), ""
+    while i < n:
+        c, two = src[i], src[i:i + 2]
+        if two == "//":
+            j = src.find("\n", i)
+            i = n if j < 0 else j
+            continue
+        if two == "/*":
+            j = src.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+            continue
+        if c in "'\"`":
+            q, j, depth = c, i + 1, 0
+            while j < n:
+                d = src[j]
+                if d == "\\":
+                    j += 2
+                    continue
+                if q == "`" and src[j:j + 2] == "${":
+                    depth += 1
+                    j += 2
+                    continue
+                if q == "`" and d == "}" and depth:
+                    depth -= 1
+                    j += 1
+                    continue
+                if d == q and depth == 0:
+                    break
+                j += 1
+            yield i + 1, j
+            prev = q
+            i = j + 1
+            continue
+        if c == "/" and prev in "(,=:[!&|?{};":
+            j, incls = i + 1, False
+            while j < n:
+                d = src[j]
+                if d == "\\":
+                    j += 2
+                    continue
+                if d == "[":
+                    incls = True
+                elif d == "]":
+                    incls = False
+                elif d == "/" and not incls:
+                    break
+                j += 1
+            i, prev = j + 1, ")"
+            continue
+        if not c.isspace():
+            prev = c
+        i += 1
+
+
+_DOUBLE_HYPHEN = re.compile(r"(?<=\S)[ \t]+--[ \t]|^--[ \t]|(?<=\S)[ \t]*\r?\n[ \t]*--[ \t]")
+
+
+def visible_double_hyphens(page):
+    """Every ' -- ' in text a person can read: string literals in the page's JavaScript
+    (which includes every I18N string), the HTML text between tags, and attributes like
+    placeholder/aria-label/title. Code comments and CSS custom properties are not text."""
+    bad = []
+    for part in re.split(r"(<script[^>]*>.*?</script>|<style[^>]*>.*?</style>)", page, flags=re.S):
+        if part.startswith("<style"):
+            continue
+        if part.startswith("<script"):
+            body = re.sub(r"^<script[^>]*>|</script>$", "", part)
+            for a, b in _js_string_spans(body):
+                if _DOUBLE_HYPHEN.search(body[a:b]):
+                    bad.append(body[a:b][:80])
+        else:
+            markup = re.sub(r"<!--.*?-->", "", part, flags=re.S)
+            for m in re.finditer(r">([^<>]+)<", markup):
+                if _DOUBLE_HYPHEN.search(m.group(1)):
+                    bad.append(m.group(1).strip()[:80])
+            for m in re.finditer(r'(?:placeholder|aria-label|title|alt)="([^"]*)"', markup):
+                if _DOUBLE_HYPHEN.search(m.group(1)):
+                    bad.append(m.group(1)[:80])
+    return bad
+
+
+def test_house_style_and_tabs():
+    """2026-09-20: no double hyphens in text anyone reads (commas or periods), nobody's
+    name on the site, and the desktop tabs carry the same identity colors as the phone."""
+    section("34. HOUSE STYLE + DESKTOP TAB COLORS")
+    import ast
+    from recourse_app import render_page
+
+    # -- text that comes from Python: triage, state contacts, checklists, the letter ----
+    for fn, cap in (("recourse_triage.py", 20000), ("state_data.py", 20000),
+                    ("recourse_engine.py", 20000), ("recourse_evidence.py", 20000),
+                    ("recourse_resources.py", 20000), ("recourse_app.py", 600)):
+        tree = ast.parse(open(os.path.join(HERE, fn), encoding="utf-8").read())
+        docs = set()
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                b = node.body
+                if b and isinstance(b[0], ast.Expr) and isinstance(getattr(b[0], "value", None), ast.Constant):
+                    docs.add(id(b[0].value))
+        found = sorted({n.value[:70] for n in ast.walk(tree)
+                        if isinstance(n, ast.Constant) and isinstance(n.value, str)
+                        and id(n) not in docs and len(n.value) <= cap
+                        and re.search(r"(?<=\S) -- |—", n.value)})
+        check(f"{fn}: no ' -- ' or em-dash in any string a person could read", found, [])
+
+    def strings(x):
+        if isinstance(x, str):
+            yield x
+        elif isinstance(x, dict):
+            for v in x.values():
+                yield from strings(v)
+        elif isinstance(x, list):
+            for v in x:
+                yield from strings(v)
+    with open(os.path.join(HERE, "evidence_checklists.json"), encoding="utf-8") as f:
+        ev = json.load(f)
+    check("evidence_checklists.json (the checklist guidance shown in both languages): none either",
+          sorted({s[:70] for s in strings(ev) if re.search(r"(?<=\S) -- |—", s)}), [])
+
+    # -- the pasted passages, refined ---------------------------------------------------
+    html = render_page()
+    norm = " ".join(html.split())
+    check("the map note no longer claims OpenStreetMap is the only outside contact "
+          "(usage counts talk to TelemetryDeck when on)",
+          "the only part of Recourse that contacts another server" not in norm
+          and "The map loads its tiles from OpenStreetMap. Nothing about your case is sent with that request." in norm, True)
+    check("the privacy copy no longer says typed text is never 'sent' (it is read in memory, "
+          "not stored), and keeps the promises tests already pin",
+          "is sent to or stored on our servers" not in norm
+          and "isn't stored on our servers" in norm
+          and "read once, in memory, then discarded" in norm
+          and "Photo reading works in airplane mode" in norm, True)
+
+    # -- desktop tabs: same identity colors as the phone ----------------------------------
+    for v in ("check", "build", "explore", "community", "findhelp"):
+        check(f"desktop tab '{v}' carries its identity class",
+              f'class="tab t-{v}" data-view="{v}"' in html, True)
+    css = html[html.index("Desktop tab identity colors"):html.index("Desktop tab identity colors") + 2200]
+    check("each desktop tab takes its dim and full color from the same tokens the phone bar uses",
+          all(s in css for s in (
+              ".tab.t-build{--tab-dim:var(--nav-build-dim);--tab-full:var(--good);--tab-soft:var(--good-soft)}",
+              ".tab.t-explore{--tab-dim:var(--nav-explore-dim);--tab-full:var(--info);--tab-soft:var(--info-soft)}",
+              ".tab.t-community{--tab-dim:var(--nav-community-dim);--tab-full:var(--warn);--tab-soft:var(--warn-soft)}",
+              ".tab.t-findhelp{--tab-dim:var(--nav-findhelp-dim);--tab-full:var(--pink);--tab-soft:var(--pink-soft)}",
+              ".tab.t-check{--tab-dim:var(--accent);--tab-full:var(--accent);--tab-soft:var(--accent-soft)}")), True)
+    check("...as a bar drawn BEHIND the label in reserved padding (an overlay could cover the "
+          "words), and the active tab is filled with its full color with --accent-contrast letters "
+          "(white in light mode, dark in dark mode where the colors are light)",
+          ".tab{--tab-pad:14px;padding-bottom:5px;" in css
+          and "background-size:calc(100% - 2 * var(--tab-pad)) 3px" in css
+          and "white-space:nowrap" not in css
+          and "::after" not in css.split(".tab.t-check")[0]
+          and '.tab[aria-current="page"]{background-color:var(--tab-full,var(--accent));background-image:none;' in css
+          and "color:var(--accent-contrast)}" in css, True)
+    check("the phone bar's own per-tab colors are untouched",
+          ".bottomnav a.t-build .navicon{color:var(--nav-build-dim)}" in html
+          and '.bottomnav a[aria-current="page"].t-findhelp .navicon{color:var(--pink);background:var(--pink-soft)}' in html, True)
+
+
+def test_analytics_and_about(eng):
+    """2026-09-19: anonymous usage counts (TelemetryDeck) and the About page.
+
+    The analytics checks pin down what can leave the device: a fixed list of
+    signal names, one hostname, a hashed random ID, no page content. They
+    read the client code as text (this suite has no browser), and a live
+    browser run with fetch stubbed confirmed the same thing end to end
+    (see ROADMAP.md, P3-11)."""
+    section("32. ANALYTICS + ABOUT PAGE")
+
+    from recourse_app import (render_page, analytics_config, contact_email_parts,
+                               SW_JS)
+
+    env_keys = ("TELEMETRYDECK_APP_ID", "TELEMETRYDECK_TEST_MODE", "RECOURSE_CONTACT_EMAIL")
+    saved = {k: os.environ.get(k) for k in env_keys}
+    good_id = "0A1B2C3D-4E5F-6789-ABCD-EF0123456789"
+    try:
+        for k in env_keys:
+            os.environ.pop(k, None)
+        off = render_page()
+
+        # -- config: off unless a valid app ID is set -----------------------
+        check("analytics is off by default (no app ID -> nothing injected)",
+              'const ANALYTICS_APP_ID = "";' in off)
+        check("...and the privacy copy about it is hidden too, so a build "
+              "that sends nothing never claims it does",
+              '<div id="analytics-privacy" class="hidden">' in off)
+        os.environ["TELEMETRYDECK_APP_ID"] = good_id
+        on = render_page()
+        check("a valid app ID turns it on",
+              f'const ANALYTICS_APP_ID = "{good_id}";' in on
+              and '<div id="analytics-privacy" class="">' in on)
+        check("test mode is off unless asked for",
+              "const ANALYTICS_TEST_MODE = false;" in on)
+        os.environ["TELEMETRYDECK_TEST_MODE"] = "1"
+        check("TELEMETRYDECK_TEST_MODE=1 marks signals as test signals",
+              "const ANALYTICS_TEST_MODE = true;" in render_page())
+        os.environ["TELEMETRYDECK_APP_ID"] = 'abc"; alert(1);//'
+        check("a malformed app ID is rejected instead of injected into the script",
+              analytics_config() == ("", False) and "alert(1)" not in render_page())
+    finally:
+        for k, v in saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+    # -- the client code: what can actually leave the device ----------------
+    a_start = off.index("// -- anonymous usage counts (TelemetryDeck)")
+    a_end = off.index("// -- P2-4: hardening pass")
+    block = off[a_start:a_end]
+
+    def js_set(name, text):
+        m = re.search(name + r"\s*=\s*new Set\(\[(.*?)\]\)", text, re.S)
+        return set(re.findall(r"'([^']+)'", m.group(1))) if m else set()
+
+    expected_signals = {"AppOpened", "TabViewed", "CheckStarted", "CheckSubmitted",
+                        "ResultsShown", "BuildStarted", "LetterCopied", "LetterPrinted"}
+    check("the signal allow-list is exactly the funnel steps, nothing else",
+          js_set("ANALYTICS_SIGNALS", block), expected_signals)
+    views = set(re.findall(r"'([a-z]+)'", re.search(r"const VIEWS = \[(.*?)\];", off).group(1)))
+    check("the tab-name allow-list matches the app's real views exactly",
+          js_set("ANALYTICS_TABS", block), views)
+    check("exactly one hostname is ever contacted, TelemetryDeck's ingest endpoint",
+          re.findall(r"https?://[^\s'\"]+", block), ["https://nom.telemetrydeck.com/v2/"])
+    check("the request body carries only the SDK's own fields "
+          "(hashed user, session, app ID, signal name, client version)",
+          "const body = {clientUser: user, sessionID: analyticsSession, "
+          "appID: ANALYTICS_APP_ID, type," in block)
+    check("a payload is attached only for TabViewed, and only the tab name",
+          block.count("body.payload") == 1
+          and "if(type === 'TabViewed') body.payload = {tab};" in block)
+    check("the raw random ID never leaves the device -- only its SHA-256 hash is sent",
+          "crypto.subtle.digest('SHA-256'" in block
+          and "clientUser: user" in block and "clientUser: id" not in block)
+    for bad in ("$('#", ".value", "description", "letter", "personalStatement",
+                "referrer", "userAgent", "textContent", "innerText", "innerHTML",
+                "location", "document.cookie", "sendBeacon"):
+        check(f"analytics code never touches page or form content ({bad})",
+              bad not in block)
+    check("Do Not Track and Global Privacy Control are honored",
+          "globalPrivacyControl" in block and "doNotTrack" in block
+          and "analyticsBrowserOptedOut()" in block)
+    check("no signal is ever sent from an insecure context (no hashing available)",
+          "crypto.subtle" in block.split("function analyticsEnabled")[1].split("}")[0])
+    check("turning it off deletes the stored ID, not just stops sending",
+          "localStorage.removeItem(ANALYTICS_ID_KEY)" in block)
+    check("each signal is sent at most once per visit (keeps volume under "
+          "the free plan's 50,000 a month and makes funnel counts clean)",
+          "analyticsSent.has(key)" in block)
+    check("the page never sets a cookie", "document.cookie" not in off)
+
+    # -- every call site uses an allowed literal name -----------------------
+    script = off[off.index("<script>"):off.rindex("</script>")]
+    calls = re.findall(r"(?<![\w.])track\(([^)]*)\)", script)
+    calls = [c for c in calls if c != "type, tab"]  # the definition itself
+    check("every track() call passes a string literal (never a variable that "
+          "could carry typed text), except the one tab-name call in showView",
+          all(re.fullmatch(r"'[A-Za-z]+'", c) or c == "'TabViewed', name" for c in calls), True)
+    check("every literal signal name used at a call site is on the allow-list",
+          {c.strip("'").split("'")[0] for c in calls} <= expected_signals, True)
+    check("every funnel step is actually wired to a real call site",
+          {c.strip("'").split("'")[0] for c in calls} >= expected_signals, True)
+    check("TabViewed is fired from showView(), the one place every tab change passes through",
+          "track('TabViewed', name);" in script.split("function showView")[1].split("\n}\n")[0])
+
+    # -- privacy copy matches what the code does ----------------------------
+    i18n = off[off.index("const I18N = {"):off.index("\nlet currentLang")]
+    en_i18n = i18n[:i18n.index("\n  es: {")]
+    es_i18n = i18n[i18n.index("\n  es: {"):]
+    new_keys = ["settings_privacy_p7", "settings_analytics_toggle", "settings_analytics_dnt",
+                "settings_about_link", "footer_about_link", "about_privacy_p"]
+    check("the analytics privacy copy exists in both languages",
+          all(k + ":" in en_i18n and k + ":" in es_i18n for k in new_keys), True)
+    en_p7 = re.search(r"settings_privacy_p7:\s*`(.*?)`", en_i18n, re.S).group(1)
+    es_p7 = re.search(r"settings_privacy_p7:\s*`(.*?)`", es_i18n, re.S).group(1)
+    check("English privacy copy names the vendor and every promise the code keeps",
+          all(s in en_p7 for s in ("TelemetryDeck", "no cookies", "never stores IP addresses",
+                                   "anything you type", "health information", "Do Not Track"))
+          and "off" in en_p7, True)
+    check("Spanish privacy copy makes the same promises",
+          all(s in es_p7 for s in ("TelemetryDeck", "cookies", "direcciones IP",
+                                   "escribas", "salud", "No rastrear")), True)
+
+    # -- About page ---------------------------------------------------------
+    check("exactly one About view exists", off.count('id="view-about"'), 1)
+    check("About is reachable from both the footer and Settings",
+          'id="settings-about-link"' in off
+          and 'data-i18n="footer_about_link"' in off)
+    about_html = off[off.index('id="view-about"'):off.index("</section>", off.index('id="view-about"'))]
+    hrefs = re.findall(r'<a [^>]*href="([^"]+)"[^>]*>', about_html)
+    external = [h for h in hrefs if h.startswith("http")]
+    check("About's outside links are exactly the four verified sources, all https",
+          sorted(external),
+          sorted(["https://data.chhs.ca.gov/dataset/independent-medical-review-imr-determinations-trend",
+                  "https://www.dfs.ny.gov/public-appeal/search",
+                  "https://www.law.cornell.edu/cfr/text/29/2560.503-1",
+                  "https://www.law.cornell.edu/cfr/text/45/147.136"]))
+    check("every outside link opens safely (rel=noopener)",
+          all("noopener" in tag for tag in re.findall(r'<a [^>]*href="http[^>]*>', about_html)), True)
+
+    check("the About page's claim of 'more than 103,000' decisions matches the loaded corpus",
+          len(eng.meta) > 103000, True)
+    check("...and its claim that data comes from two states only (CA and NY) is true of the index",
+          set(eng.meta["state"].astype(str).unique()), {"CA", "NY"})
+
+    # 2026-09-20: no personal address ships in the code. With nothing configured the
+    # whole Contact block is hidden and the page carries no address at all.
+    check("with no address configured, nobody's email is in the page or the code",
+          contact_email_parts() == ("", "")
+          and "@gmail" not in off and "kiaanarana" not in off
+          and 'data-user=""' in off, True)
+    check("...and the About page's Contact block is hidden",
+          '<div class="case hidden">\n    <h2 class="subhead" data-i18n="about_contact_h2">'
+          in off.replace("\r\n", "\n"), True)
+    os.environ["RECOURSE_CONTACT_EMAIL"] = "feedback@example.org"
+    try:
+        shown = render_page().replace("\r\n", "\n")
+        check("RECOURSE_CONTACT_EMAIL turns the Contact block on, assembled in the browser "
+              "and never written into the markup as plain text",
+              contact_email_parts() == ("feedback", "example.org")
+              and 'data-user="feedback"' in shown and "feedback@example.org" not in shown
+              and '<div class="case ">\n    <h2 class="subhead" data-i18n="about_contact_h2">' in shown, True)
+        os.environ["RECOURSE_CONTACT_EMAIL"] = 'x" onmouseover="alert(1)'
+        check("a malformed contact address hides the block, never injected",
+              contact_email_parts() == ("", "") and "onmouseover" not in render_page(), True)
+    finally:
+        if saved["RECOURSE_CONTACT_EMAIL"] is None:
+            os.environ.pop("RECOURSE_CONTACT_EMAIL", None)
+        else:
+            os.environ["RECOURSE_CONTACT_EMAIL"] = saved["RECOURSE_CONTACT_EMAIL"]
+
+    # -- house style, per Kiaan: no em-dashes ever, no semicolons in Spanish --
+    check("no em-dash anywhere in the served page", "—" not in off)
+    # Kiaan, 2026-09-20: "if i say no em dashes dont replace it with -- just use commas
+    # or periods." So no double hyphen in any text a person reads, and nothing that says
+    # who made the app. Comments and CSS are not text a person reads, so they're skipped.
+    check("nothing on the About page or anywhere in the served page says who made it",
+          not any(s in off for s in ("Kiaan", "kiaanarana", "high school student", "Who made this")), True)
+    leftovers = visible_double_hyphens(off)
+    check("no ' -- ' in any string, sentence, label or attribute a person can see "
+          "(commas or periods instead)", leftovers, [])
+    style_keys = r"(?:about_\w+|settings_privacy_p7|settings_analytics_\w+|settings_about_link|footer_about_link)"
+    found = {}
+    for lang, blob in (("en", en_i18n), ("es", es_i18n)):
+        vals = re.findall(r"^\s{4}" + style_keys + r":\s*(['\"`])(.*)\1,\s*$", blob, re.M)
+        found[lang] = len(vals)
+        check(f"new {lang} copy was actually found to check ({len(vals)} strings)", len(vals) >= 37, True)
+        check(f"no semicolons in the new {lang} copy",
+              [v for _, v in vals if ";" in v], [])
+    check("English and Spanish have the same number of new strings", found["en"], found["es"])
+    check("the service worker cache was bumped so returning visitors get this release",
+          "recourse-shell-v3" not in SW_JS, True)
+
+
+def test_alternatives(eng):
+    """2026-09-20: "What you can do instead" -- every route that isn't an
+    appeal now ends in real help (recourse_resources.py) instead of a dead end.
+
+    Three kinds of check. ROUTING: which groups each triage result gets, worked
+    through real triage() output so a new route or category can't slip through
+    without a decision. DATA: every link is https on a host that was actually
+    loaded and read, state links resolve, nothing that failed verification
+    crept back in. CLIENT: every string goes through tr(), every link opens
+    safely, the ZIP a person types goes nowhere but HRSA. What can't be tested
+    here (do the sites still load?) is re-checked by hand -- see
+    recourse_resources.py's `checked` notes and NOT_SHIPPED."""
+    section("33. WHAT YOU CAN DO INSTEAD")
+
+    import recourse_resources as RR
+    import state_data
+    from datetime import datetime
+    from urllib.parse import urlparse
+    from recourse_app import render_page, assess, AssessRequest, find_help
+
+    APPEAL_ROUTES = {"external_review", "needs_internal_first"}
+    NON_APPEAL_ROUTES = {"not_billable", "provider_billing", "surprise_billing", "plan_exclusion"}
+
+    # -- 1. routing: every route has an explicit decision ----------------------
+    print("\n  Routing:")
+    check("every triage route is decided here as either 'appeal' or 'needs "
+          "alternatives' -- a route added later without a decision fails this",
+          {r.value for r in Route}, APPEAL_ROUTES | NON_APPEAL_ROUTES)
+    for r in Route:
+        got = RR.groups_for(r, "Surgery", "marketplace")
+        if r.value in APPEAL_ROUTES:
+            check(f"{r.value}: already ends in an appeal, so no alternatives section",
+                  got, [])
+            check(f"{r.value}: alternatives_for() returns None",
+                  RR.alternatives_for(r, "Surgery", "marketplace", "NC"), None)
+        else:
+            check(f"{r.value}: gets at least one group (no dead end)", len(got) >= 1, True)
+
+    check("Medicaid patients being billed anyway get only the 'who to call' path",
+          RR.groups_for("not_billable", "Prescription drugs", "medicaid"), ["medicaid_billing"])
+    check("...whatever the treatment category",
+          {tuple(RR.groups_for("not_billable", c, "medicaid")) for c in
+           [None, "Surgery", "Prescription drugs", "Mental health"]}, {("medicaid_billing",)})
+    check("a billing/coding error that stands gets hospital charity care",
+          RR.groups_for("provider_billing", "Inpatient hospital", "marketplace"), ["charity_care"])
+    check("a surprise bill that stands gets hospital charity care",
+          RR.groups_for("surprise_billing", "Emergency & urgent care", "hmo"), ["charity_care"])
+    check("a DRUG exclusion gets patient assistance FIRST, then discounts, then clinics",
+          RR.groups_for("plan_exclusion", "Prescription drugs", "employer_fully_insured"),
+          ["patient_assistance", "rx_discounts", "clinics"])
+
+    categories = [c["value"] for c in eng.categories()]
+    check("the category list the form offers is real and includes drugs",
+          len(categories) >= 15 and "Prescription drugs" in categories, True)
+    for cat in categories:
+        got = RR.groups_for("plan_exclusion", cat, "employer_fully_insured")
+        if cat == "Prescription drugs":
+            continue
+        check(f"exclusion for '{cat}': charity care and health centers first",
+              got[:2], ["charity_care", "clinics"])
+        check(f"exclusion for '{cat}': no drug-company programs and no Medicaid path",
+              "patient_assistance" not in got and "medicaid_billing" not in got, True)
+    check("an exclusion with the category not given leads with hospital and clinic "
+          "help, and keeps drug help last in case it was a medicine",
+          RR.groups_for("plan_exclusion", None, "unknown"),
+          ["charity_care", "clinics", "patient_assistance"])
+    check("...same for an empty category string",
+          RR.groups_for("plan_exclusion", "", None),
+          ["charity_care", "clinics", "patient_assistance"])
+    check("a made-up route gets nothing rather than a guess", RR.groups_for("nonsense"), [])
+
+    combos = [(r.value, c, p) for r in Route
+              for c in [None, "Prescription drugs", "Surgery", "Inpatient hospital"]
+              for p in [None, "medicaid", "marketplace", "employer_self_funded"]]
+    shown = [RR.groups_for(*c) for c in combos]
+    check("never all four kinds of help at once, and no group twice in one list",
+          all(len(g) < 4 and len(g) == len(set(g)) for g in shown), True)
+    check("every group id that routing can return is a real group",
+          {g for lst in shown for g in lst} <= set(RR.GROUPS), True)
+
+    # -- 2. the property that matters: real triage output --------------------
+    print("\n  Real triage output, every plan x denial wording x category:")
+    plans = [None, "medicaid", "chip", "mltc", "medicare_advantage", "marketplace",
+             "employer_self_funded", "employer_fully_insured", "unknown"]
+    wordings = [None, "unknown", "medical_necessity", "experimental", "level_of_care",
+                "not_covered_benefit", "out_of_network", "coding_error", "admin_error"]
+    seen_routes, dead_ends, wrong = set(), [], []
+    n_cases = 0
+    for plan in plans:
+        for wording in wordings:
+            for cat in [None, "Prescription drugs", "Surgery"]:
+                for filed in [None, False, True]:
+                    case = Case(plan_type=plan, state="NC", denial_language=wording,
+                                filed_internal_appeal=filed, internal_appeal_decided=filed,
+                                treatment_category=cat)
+                    t = triage(case, date(2026, 9, 20))
+                    route = t.route.value
+                    seen_routes.add(route)
+                    alt = RR.alternatives_for(t.route, cat, plan, "NC")
+                    n_cases += 1
+                    if route in NON_APPEAL_ROUTES and not (alt and alt["groups"]):
+                        dead_ends.append((plan, wording, cat, filed, route))
+                    if route in APPEAL_ROUTES and alt is not None:
+                        wrong.append((plan, wording, cat, filed, route))
+    check(f"{n_cases} real cases run through triage() and every route was hit",
+          seen_routes, APPEAL_ROUTES | NON_APPEAL_ROUTES)
+    check("NO non-appeal outcome is left without a next step (the dead ends)",
+          dead_ends, [])
+    check("no appeal outcome gets an 'instead of appealing' section",
+          wrong, [])
+
+    # -- 3. the API: what the results screen and Find Help actually receive ---
+    print("\n  API wiring:")
+    def run(**kw):
+        out = assess(AssessRequest(**kw))
+        return out["triage"] if isinstance(out, dict) else {}
+
+    def ids(t):
+        return [g["id"] for g in ((t.get("alternatives") or {}).get("groups") or [])]
+
+    t = run(plan_type="employer_fully_insured", state="NC", denial_language="not_covered_benefit",
+            treatment_category="Prescription drugs")
+    alt = t.get("alternatives") or {"state": None, "state_name": None, "state_links": {}}
+    check("drug exclusion in NC: /api/assess returns patient assistance first",
+          ids(t), ["patient_assistance", "rx_discounts", "clinics"])
+    check("...and knows the state, so state links are filled in",
+          (alt["state"], alt["state_name"], (alt["state_links"] or {}).get("dollarfor_state")),
+          ("NC", "North Carolina", "https://dollarfor.org/state_sheet/north-carolina/"))
+    check("...and existing fields are untouched (route, contact_info, next_steps)",
+          t["route"] == "plan_exclusion" and bool(t["contact_info"]) and len(t["next_steps"]) >= 3, True)
+    try:
+        json.dumps(t)
+        serializes = True
+    except TypeError:
+        serializes = False
+    check("the whole triage payload still serializes to JSON", serializes, True)
+
+    t = run(plan_type="marketplace", state="TX", denial_language="not_covered_benefit",
+            treatment_category="Inpatient hospital")
+    check("hospital exclusion: charity care first, then health centers",
+          ids(t), ["charity_care", "clinics"])
+    t = run(plan_type="medicaid", state="OH", denial_language="level_of_care",
+            treatment_category="Inpatient hospital")
+    check("Medicaid billed anyway: the 'who to call' path and nothing else",
+          (t["route"], ids(t)),
+          ("not_billable", ["medicaid_billing"]))
+    t = run(plan_type="marketplace", state="CA", denial_language="coding_error")
+    check("coding error: charity care (what's left if the bill stands)",
+          (t["route"], ids(t)),
+          ("provider_billing", ["charity_care"]))
+    t = run(plan_type="hmo", state="FL", denial_language="out_of_network")
+    check("surprise bill: charity care",
+          (t["route"], ids(t)),
+          ("surprise_billing", ["charity_care"]))
+    t = run(plan_type="marketplace", state="CA", denial_language="medical_necessity",
+            filed_internal_appeal=True, treatment_category="Surgery",
+            final_denial_date=(date.today() - timedelta(days=10)).isoformat())
+    check("a real appeal route is unchanged: no alternatives key at all",
+          (t["route"], "alternatives" in t), ("external_review", False))
+    t = run(plan_type="marketplace", denial_language="not_covered_benefit")
+    alt = t.get("alternatives") or {}
+    check("no state given: still gets its groups, with no state links",
+          (alt.get("state"), alt.get("state_links"), len(ids(t)) >= 1), (None, None, True))
+
+    a = RR.alternatives_for("plan_exclusion", "Surgery", "hmo", "nc")
+    check("lowercase state code is normalized", a["state"], "NC")
+    a = RR.alternatives_for("plan_exclusion", "Surgery", "hmo", "ZZ")
+    check("an unknown state code is treated as no state, not a crash",
+          (a["state"], a["state_name"], a["state_links"]), (None, None, None))
+
+    fh = find_help()["alternatives"]
+    try:
+        json.dumps(fh)
+        serializes = True
+    except TypeError:
+        serializes = False
+    check("Find Help's payload serializes to JSON", serializes, True)
+    check("Find Help gets every group, in the documented order",
+          [g["id"] for g in fh["groups"]], RR.GROUP_ORDER)
+    check("Find Help has per-state links for every jurisdiction and no extras",
+          set(fh["state_links_by_state"]), set(state_data.STATES))
+    check("...so choosing a state never needs another request",
+          fh["state_links_by_state"]["NC"]["dollarfor_state"],
+          "https://dollarfor.org/state_sheet/north-carolina/")
+
+    # -- 4. the resource data ------------------------------------------------
+    print("\n  Resource data (every link was loaded and read on VERIFIED_ON):")
+    check("the group list and the group order agree",
+          set(RR.GROUPS), set(RR.GROUP_ORDER))
+    in_groups = [rid for ids in RR.GROUPS.values() for rid in ids]
+    check("every resource is in exactly one group, and every group entry is a real resource",
+          sorted(in_groups), sorted(RR.RESOURCES))
+    verified = datetime.strptime(RR.VERIFIED_ON, "%Y-%m-%d").date()
+    check("VERIFIED_ON is a real date and not in the future", verified <= date.today(), True)
+    age = (date.today() - verified).days
+    if age > 120:
+        print(f"  NOTE  the resource links were last verified {age} days ago -- "
+              "re-load each one and update VERIFIED_ON (recourse_resources.py)")
+    for rid, r in RR.RESOURCES.items():
+        check(f"{rid}: has a name, a kind the client knows, a verified date and a note "
+              "on what was confirmed",
+              bool(r["name"]) and r["kind"] in {"government", "nonprofit", "industry", "company", "directory"}
+              and r["verified_on"] == RR.VERIFIED_ON and len(r["checked"]) > 40, True)
+        if r.get("url"):
+            u = urlparse(r["url"])
+            check(f"{rid}: link is https on a host that was actually checked",
+                  (u.scheme, u.netloc in RR.ALLOWED_HOSTS), ("https", True))
+    check("the state-sheet resource has no fixed link (it's filled in per state)",
+          RR.RESOURCES["dollarfor_state"]["url"], None)
+    zt = RR.RESOURCES["hrsa_finder"]["zip_url_template"]
+    check("the HRSA ZIP link is the tested one and takes exactly one ZIP",
+          (zt, zt.count("{zip}")), ("https://findahealthcenter.hrsa.gov/?zip={zip}", 1))
+
+    # Dollar For's per-state sheets: these 50 URLs were each loaded (200) and
+    # one was read. DC and the territories have no sheet.
+    VERIFIED_SHEETS = [
+        "alabama", "alaska", "arizona", "arkansas", "california", "colorado",
+        "connecticut", "delaware", "florida", "georgia", "hawaii", "idaho", "illinois",
+        "indiana", "iowa", "kansas", "kentucky", "louisiana", "maine", "maryland",
+        "massachusetts", "michigan", "minnesota", "mississippi", "missouri", "montana",
+        "nebraska", "nevada", "new-hampshire", "new-jersey", "new-mexico", "new-york",
+        "north-carolina", "north-dakota", "ohio", "oklahoma", "oregon", "pennsylvania",
+        "rhode-island", "south-carolina", "south-dakota", "tennessee", "texas", "utah",
+        "vermont", "virginia", "washington", "west-virginia", "wisconsin", "wyoming"]
+    built = {c: RR.dollarfor_state_url(c) for c in state_data.STATE_NAMES}
+    got_sheets = sorted(u.rstrip("/").rsplit("/", 1)[1] for u in built.values() if u)
+    check("the state-sheet links are exactly the 50 that were loaded, no more, no fewer",
+          got_sheets, sorted(VERIFIED_SHEETS))
+    check("DC and the territories get no state sheet (there isn't one)",
+          [c for c in ("DC", "PR", "AS", "GU", "MP", "VI") if built[c]], [])
+    check("no code, empty, and None all give no state sheet",
+          (RR.dollarfor_state_url(None), RR.dollarfor_state_url(""), RR.dollarfor_state_url("ZZ")),
+          (None, None, None))
+    check("state codes are case-insensitive", RR.dollarfor_state_url("tx"),
+          "https://dollarfor.org/state_sheet/texas/")
+
+    check("Medicare.gov's state list has the 47 jurisdictions it showed",
+          len(RR.MEDICARE_SPAP_STATES), 47)
+    check("...all real jurisdictions", RR.MEDICARE_SPAP_STATES <= set(state_data.STATE_NAMES), True)
+    check("...and the ones it doesn't list are AK, HI, NE, OK, WV and four territories",
+          sorted(set(state_data.STATE_NAMES) - RR.MEDICARE_SPAP_STATES),
+          ["AK", "AS", "GU", "HI", "MP", "NE", "OK", "VI", "WV"])
+    base = "https://www.medicare.gov/plan-compare/#/pharmaceutical-assistance-program/states/"
+    check("a listed state gets its own deep link (no year parameter to go stale)",
+          RR.medicare_spap_link("nc"), {"url": base + "NC", "listed": True})
+    check("an unlisted state gets the picker and is marked not listed",
+          RR.medicare_spap_link("AK"), {"url": base, "listed": False})
+    check("no state gets the picker and 'unknown'",
+          (RR.medicare_spap_link(None), RR.medicare_spap_link("ZZ")),
+          ({"url": base, "listed": None}, {"url": base, "listed": None}))
+    check("state_links_for is None without a real state",
+          (RR.state_links_for(None), RR.state_links_for("ZZ")), (None, None))
+
+    # Things that were checked and deliberately left out. If one comes back
+    # it needs a fresh look, not a quiet re-add.
+    all_urls = " ".join(str(r.get("url")) + str(r.get("zip_url_template", "")) for r in RR.RESOURCES.values())
+    html = render_page()
+    for host in RR.NOT_SHIPPED:
+        check(f"{host} was checked and left out; it is not linked anywhere",
+              host not in all_urls and host not in html, True)
+    check("the old Medicine Assistance Tool address is replaced by PhRMA's current one",
+          RR.RESOURCES["americas_medicines"]["url"], "https://americasmedicines.com/")
+    src_module = open(os.path.join(HERE, "recourse_resources.py"), encoding="utf-8").read()
+
+    # -- 5. the client: every string through tr(), every link safe ------------
+    print("\n  Client:")
+    i18n_src = html[html.index("const I18N = {"):html.index("\nlet currentLang")]
+    en_src, es_src = i18n_src.split("\n  es: {")
+    en_all = re.findall(r'^\s{4}(\w+):', en_src, re.M)
+    es_all = set(re.findall(r'^\s{4}(\w+):', es_src, re.M))
+    alt_keys = [k for k in en_all if k.startswith("alt_")]
+    expected = {"alt_h3", "alt_lead_results", "alt_checked", "alt_findhelp_h2", "alt_findhelp_lead",
+                "alt_about_does", "alt_new_tab", "alt_zip_label", "alt_zip_invalid",
+                "alt_zip_privacy", "alt_zip_state_hint",
+                "alt_r_hrsa_finder_open", "alt_r_medicare_spap_cta_state",
+                "alt_r_medicare_spap_listed", "alt_r_medicare_spap_none",
+                "alt_r_medicare_spap_pick", "alt_r_state_medicaid_agency_state"}
+    expected |= {f"alt_kind_{k}" for k in ("government", "nonprofit", "industry", "company", "directory")}
+    expected |= {f"alt_g_{g}_{s}" for g in RR.GROUPS for s in ("title", "intro")}
+    expected |= {f"alt_r_{r}_{s}" for r in RR.RESOURCES for s in ("what", "cta")}
+    check("the alt_ strings are exactly the ones the data and the renderer need: none "
+          "missing (a blank card), none orphaned or added without a matching resource",
+          sorted(alt_keys), sorted(expected))
+    check("no duplicate alt_ keys (a repeat would silently win)",
+          len(alt_keys), len(set(alt_keys)))
+    pending = [k for k in alt_keys if k not in es_all]
+    print(f"  NOTE  Spanish is still pending for {len(pending)} alt_ strings "
+          "(Kiaan: no Spanish yet). Parity check above allows exactly that prefix.")
+    check("only alt_ strings are English-only -- nothing else lacks Spanish",
+          [k for k in en_all if k not in es_all and not k.startswith("alt_")], [])
+    used = set(re.findall(r"tr\('(alt_[a-z0-9_]+)'\)", html))
+    check("every literal tr('alt_...') the page calls exists", sorted(used - set(alt_keys)), [])
+    check("no em-dashes or en-dashes in the new copy or the data file (use --)",
+          [c for c in ("—", "–") if c in en_src.split("// -- What you can do instead")[1]
+           or c in src_module], [])
+
+    def en_str(key):
+        m = re.search(r'^\s{4}' + key + r':\s*(?:\'((?:[^\'\\]|\\.)*)\'|"((?:[^"\\]|\\.)*)"),\s*$',
+                      en_src, re.M)
+        return None if not m else (m.group(1) if m.group(1) is not None else m.group(2)).replace("\\'", "'")
+
+    for key in ("alt_findhelp_h2", "alt_findhelp_lead", "alt_about_does", "about_subhead",
+                "about_why_p1", "about_contact_p2", "findhelp_subhead"):
+        val = en_str(key)
+        check(f"the page's built-in English for {key} matches its I18N.en string "
+              "(so it reads the same before and after the language script runs)",
+              val is not None and f'data-i18n="{key}">{val}<' in html, True)
+
+    # Facts that were verified against the live pages -- pinned so a rewrite
+    # can't quietly overstate them.
+    cc = en_str("alt_g_charity_care_intro")
+    check("charity care copy states the real rule: written policy, made public, limits on charges",
+          all(s in cc for s in ("501(r)", "written financial assistance policy", "widely public",
+                                "generally billed")), True)
+    check("...and doesn't overpromise (each hospital sets its own cutoffs; it isn't a right to free care)",
+          "cutoffs" in cc and "forgive" not in cc and "must give free" not in cc, True)
+    pa = en_str("alt_g_patient_assistance_intro")
+    check("patient assistance copy keeps the real caveats: own rules, yearly renewal, Medicare/Medicaid limits, apply through the program",
+          all(s in pa for s in ("own rules", "every year", "Medicare or Medicaid", "through the program itself")), True)
+    md = en_str("alt_g_medicaid_billing_intro")
+    check("Medicaid copy is hedged (generally, exceptions) and cites payment in full",
+          all(s in md for s in ("generally not allowed", "exceptions", "payment in full")), True)
+    check("CFPB copy claims only what the CFPB page says (debt collection, credit reports), not 'medical billing'",
+          "medical" not in en_str("alt_r_cfpb_complaint_what").lower(), True)
+    check("nothing says RxAssist is a Brown University program (it was acquired in 2012)",
+          "Brown" not in en_src and "Brown" not in src_module.replace("NOT run by Brown University any more", ""), True)
+    check("the discount card copy doesn't repeat NeedyMeds' own 'save up to 80%' marketing number",
+          "80%" not in en_str("alt_r_needymeds_card_what"), True)
+    check("HRSA copy uses the rounded figures HRSA's page gave (about 1,400 / 16,000+)",
+          "about 1,400" in en_str("alt_g_clinics_intro") and "16,000" in en_str("alt_g_clinics_intro"), True)
+
+    # Structure of the renderer and the pages it lands on.
+    js = html[html.index("const ALT_KIND_KEYS"):html.index("function showStateHelp(code){")]
+    check("links are only ever rendered when https, open in a new tab, and carry noopener",
+          "^https:\\/\\/" in js and 'target="_blank" rel="noopener noreferrer"' in js, True)
+    check("every value interpolated into a card goes through esc()",
+          all(s in js for s in ("esc(r.name)", "esc(id)", "esc(url)", "esc(label)")), True)
+    check("the ZIP field is validated as exactly 5 digits and can only open HRSA's own site",
+          "/^\\d{5}$/.test(zip)" in js and "findahealthcenter\\.hrsa\\.gov" in js, True)
+    zip_handler = js[js.index("document.addEventListener('submit'"):]
+    check("the typed ZIP goes nowhere else: no fetch, no analytics signal, no storage",
+          not any(s in zip_handler for s in ("fetch(", "track(", "localStorage", "sessionStorage", "sendBeacon")), True)
+    check("nothing in the new section fires an analytics signal",
+          "track(" not in js, True)
+    check("the ZIP field is 5 digits wide, numeric, and labeled",
+          all(s in js for s in ('inputmode="numeric"', 'maxlength="5"', '<label for="alt-zip-')), True)
+    check("touch targets: the link buttons carry the 44px floor (the ZIP field and button inherit theirs)",
+          ".alt-link{display:inline-flex;align-items:center;min-height:44px" in html
+          and "select,input,textarea{width:100%;padding:11px 13px;" in html
+          and "button{background:var(--accent);color:var(--accent-contrast);border:0;border-radius:9px;\n  min-height:44px" in html, True)
+    check("the kind tag is the neutral accent, not the green that means 'verified contact' elsewhere",
+          ".tag.alt-kind{background:var(--accent-soft);color:var(--accent)}" in html, True)
+    check("results: the section sits after the next steps and before 'who to contact'",
+          html.index("id=\"alt-results\"") < html.index("if(t.contact_info){"), True)
+    check("results: it only renders when the server sent groups",
+          "if(t.alternatives && t.alternatives.groups && t.alternatives.groups.length){" in html, True)
+    check("Find Help has the section, redraws on every state pick, at load, and on a language switch",
+          'id="fh-alternatives"' in html
+          and "renderFindHelpAlternatives(code);\n  if(!FIND_HELP || !code)" in html
+          and "renderNationalHelp();\n      renderFindHelpAlternatives();" in html
+          and "$('#alt-results').innerHTML = altResultsHTML(lastAlternatives)" in html, True)
+    check("lastAlternatives is declared in the early block (a let read before its declaration line throws)",
+          html.index("let lastAlternatives = null;") < html.index("// -- i18n ---"), True)
+    check("Find Help's new headings are static i18n elements with no nested i18n",
+          '<h2 class="subhead" data-i18n="alt_findhelp_h2">' in html
+          and '<p class="alt-intro" data-i18n="alt_findhelp_lead">' in html, True)
+
+    # -- 6. the reframing: 'underinsured', not only 'denied' ------------------
+    print("\n  Reframing:")
+    check("the About page's why-paragraph now names underinsurance and the no-appeal cases (en)",
+          "underinsured" in en_str("about_why_p1") and "no appeal can fix" in en_str("about_why_p1"), True)
+    check("...and the Spanish for the same edited string was kept in step",
+          "subaseguradas" in es_src and "ninguna apelación puede arreglar" in es_src, True)
+    check("the About subhead no longer says the tool is only for people 'fighting a denial'",
+          "fighting" not in en_str("about_subhead") and "fighting" not in html.split('data-i18n="about_subhead">')[1][:120], True)
+    check("the page title and the app manifest no longer promise only 'overturn a denial'",
+          "can be overturned" not in html
+          and "can be appealed" not in open(os.path.join(HERE, "static", "manifest.json"), encoding="utf-8").read(), True)
+    es_edited = re.findall(r'^\s{4}(?:about_subhead|about_why_p1|about_contact_p2|findhelp_subhead):\s*(.+),$',
+                           es_src, re.M)
+    check("the edited Spanish strings exist and have no semicolons or em-dashes",
+          len(es_edited) == 4 and not any(";" in s or "—" in s for s in es_edited), True)
+    check("the service worker cache was bumped so returning visitors get this release",
+          "recourse-shell-v4" not in html and "recourse-shell-v5" in __import__("recourse_app").SW_JS, True)
 
 
 def main():
@@ -4073,6 +4835,9 @@ def main():
     test_p3_3_embeddings(eng)
     test_p3_3_other_subtypes(eng)
     test_p3_5_translation(eng)
+    test_analytics_and_about(eng)
+    test_alternatives(eng)
+    test_house_style_and_tabs()
     test_frontend_contract(eng)
     test_letter_reading()
     test_pwa()

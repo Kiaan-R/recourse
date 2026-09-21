@@ -1,7 +1,7 @@
 {
   "name": "Recourse",
   "short_name": "Recourse",
-  "description": "Find out if your health insurance denial can be appealed, your deadline, your odds, and draft an appeal letter.",
+  "description": "Find out what you can do about a health insurance denial or a bill you can't pay: your deadline, your odds, a draft appeal letter, and free or low-cost help when an appeal isn't the answer.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

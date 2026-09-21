@@ -53,6 +53,7 @@ from pydantic import BaseModel, Field
 import community_store
 import push_store
 import rate_limit
+import recourse_resources
 import state_data
 from recourse_triage import Case
 from recourse_engine import RecourseEngine
@@ -200,7 +201,7 @@ def _parse_date(s: Optional[str]):
     # useful answer for someone who found an old letter.
     if d > date.today() + timedelta(days=1):
         return None, JSONResponse(
-            {"error": "final_denial_date can't be in the future -- check the date on your letter."},
+            {"error": "final_denial_date can't be in the future. Check the date on your letter."},
             status_code=400,
         )
     return d, None
@@ -245,6 +246,10 @@ def find_help():
         "help_211": state_data.FIND_211,
         "lawhelp": state_data.LAWHELP,
         "naic_directory": state_data.NAIC_DIRECTORY,
+        # Help paying for care (recourse_resources.py). Every state's links
+        # ship in this one response so choosing a state never needs another
+        # request -- same reason the regulator contacts above do.
+        "alternatives": recourse_resources.all_alternatives(),
     }
 
 
@@ -430,17 +435,17 @@ async def read_letter(file: Optional[UploadFile] = File(None), text: Optional[st
         # cheaply and with a clearer message than a parser exception would.
         if not data.startswith(b"%PDF-"):
             return JSONResponse(
-                {"error": "That doesn't look like a PDF -- try pasting the text instead."}, 400)
+                {"error": "That doesn't look like a PDF. Try pasting the text instead."}, 400)
         try:
             extracted = extract_pdf_text(data)
         except Exception:
             return JSONResponse(
                 {"error": "Couldn't read that PDF. It may be a scanned photo without "
-                          "embedded text -- try pasting the text instead."}, 400)
+                          "embedded text. Try pasting the text instead."}, 400)
         if not extracted.strip():
             return JSONResponse(
                 {"error": "No readable text found in that PDF. It may be a scanned "
-                          "image -- try pasting the text instead."}, 400)
+                          "image. Try pasting the text instead."}, 400)
     elif text:
         extracted = text[:MAX_LETTER_CHARS]
     else:
@@ -502,6 +507,13 @@ def assess(req: AssessRequest):
                           "plan_exclusion"}
     if out["triage"]["route"] in non_appeal_routes:
         out["triage"]["contact_info"] = state_data.contact_info(case.state)
+        # ...and what they can do instead of an appeal, so none of these
+        # routes ends at "your denial isn't appealable" and a closed tab.
+        # Which groups depends on the route and, for exclusions, on whether
+        # it was a drug -- see recourse_resources.groups_for().
+        out["triage"]["alternatives"] = recourse_resources.alternatives_for(
+            out["triage"]["route"], treatment_category=case.treatment_category,
+            plan_type=case.plan_type, state=case.state)
 
     return out
 
@@ -753,7 +765,7 @@ def community_admin_delete(report_id: str, key: Optional[str] = None):
 
 @app.post("/api/community/admin/subscribe")
 def community_admin_subscribe(req: AdminSubscribeRequest):
-    """ROADMAP.md's own flagged process gap: 'nothing notifies Kiaan when
+    """ROADMAP.md's own flagged process gap: 'nothing notifies the product owner when
     a report needs review.' Registering costs the same admin_key() every
     other moderation endpoint already requires -- this can't be used to
     push alerts meant for the admin onto an arbitrary subscriber."""
@@ -777,7 +789,7 @@ def community_admin_subscribe(req: AdminSubscribeRequest):
 # and /api/read-letter are POST with no sane cached response anyway.
 # ---------------------------------------------------------------------------
 
-SW_JS = r"""const CACHE_NAME = 'recourse-shell-v3';
+SW_JS = r"""const CACHE_NAME = 'recourse-shell-v5';
 const APP_SHELL = [
   '/', '/static/manifest.json', '/static/icon-192.png', '/static/icon-512.png',
   '/static/icon-maskable-512.png', '/static/apple-touch-icon.png', '/static/favicon-32.png',
@@ -850,7 +862,7 @@ def service_worker():
 # ---------------------------------------------------------------------------
 # Community moderation. A small standalone page, deliberately NOT built
 # with Feature 0's visual identity -- that pass was scoped to the product
-# surface a user sees; this is an internal tool only Kiaan uses, gated by
+# surface a user sees; this is an internal tool only the product owner uses, gated by
 # admin_key(). Functional, not polished, on purpose.
 # ---------------------------------------------------------------------------
 
@@ -858,7 +870,7 @@ ADMIN_PAGE = r"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Recourse -- Community moderation</title>
+<title>Recourse. Community moderation</title>
 <style>
 body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:760px;
   margin:0 auto;padding:24px 20px 80px;color:#111}
@@ -932,7 +944,7 @@ async function act(id, action){
   load();
 }
 
-// -- admin push alerts: "nothing notifies Kiaan when a report needs
+// -- admin push alerts: "nothing notifies the product owner when a report needs
 // review" was ROADMAP.md's own flagged gap. This page is standalone (not
 // part of the main app's <script>), so it registers its own service
 // worker rather than assuming one is already active for this origin --
@@ -1022,7 +1034,7 @@ def render_guidelines_page() -> str:
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Recourse -- Community Guidelines</title>
+<title>Recourse. Community Guidelines</title>
 <style>
 body{{font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   max-width:680px;margin:0 auto;padding:40px 20px 80px;color:#111113;background:#f2f2f5}}
@@ -1049,14 +1061,14 @@ PAGE = r"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Recourse -- find out if your insurance denial can be overturned</title>
+<title>Recourse. What to do about a health insurance denial or a bill you can't pay</title>
 <link rel="manifest" href="/static/manifest.json">
 <link rel="stylesheet" href="/static/maps/leaflet/leaflet.css">
 <meta name="theme-color" content="#ffffff">
 <script>
 // Runs synchronously, before first paint, so an explicit Light/Dark choice
 // (or colorblind-safe mode) never flashes the wrong colors for a frame.
-// 2026-09-02, Kiaan's explicit instruction: the app must open in light mode
+// 2026-09-02, the product owner's explicit instruction: the app must open in light mode
 // regardless of the device's own OS-level dark-mode setting -- previously
 // "System" (the default, nothing stored) deferred to prefers-color-scheme,
 // which is exactly what put the app in dark mode on his own phone without
@@ -1090,14 +1102,14 @@ PAGE = r"""<!doctype html>
 @font-face{font-family:'Geist';src:url(/static/fonts/geist-700.woff2) format('woff2');
   font-weight:700;font-style:normal;font-display:swap}
 :root{
-  /* Feature 0 visual identity (2026-08-16), approved by Kiaan from a set of
+  /* Feature 0 visual identity (2026-08-16), approved by the product owner from a set of
      phone-mockup rounds -- grouped-gray iOS-style surface, near-black as
      the primary accent (not a brand-blue/navy), three-state semantic color
      (good/warn/deadline) instead of one-off decoration. Every pair below is
      computed against WCAG 2.1, not eyeballed -- see
      design-system/recourse/MASTER.md for the full verified table.
      2026-09-02: --accent/--accent-soft repointed from ink to the same
-     teal-blue as --info, per Kiaan's explicit request for real, visible
+     teal-blue as --info, per the product owner's explicit request for real, visible
      color ("we are at 5% color, I need 15-20%") -- see the dated MASTER.md
      entry for the full reasoning. This one change reaches every button,
      link, chip/choice pressed-state, progress bar, and list bullet in the
@@ -1125,7 +1137,7 @@ PAGE = r"""<!doctype html>
      nowhere else) so red keeps meaning something when it appears. See
      recourse_triage.py's urgency_for() for the day thresholds this maps to. */
   --deadline:#93291b; --deadline-soft:#f8dfda;
-  /* Tab-identity colors for Explore and Find Help (2026-08-18, Kiaan's
+  /* Tab-identity colors for Explore and Find Help (2026-08-18, the product owner's
      explicit reassignment) -- deliberately NOT --good/--warn/--deadline.
      Those are reserved-meaning tokens elsewhere (favorable odds, caution,
      genuine urgency); reusing them as decorative tab color would dilute
@@ -1150,7 +1162,7 @@ PAGE = r"""<!doctype html>
 }
 
 /* ---------------------------------------------------------------------
-   Dark mode (2026-08-22, Kiaan's explicit approval). Same architecture as
+   Dark mode (2026-08-22, the product owner's explicit approval). Same architecture as
    this project's own Artifact-authoring convention: bare :root above is
    the light default; prefers-color-scheme covers "System" (the default,
    no attribute set); [data-theme] is the explicit Settings override and
@@ -1208,7 +1220,7 @@ PAGE = r"""<!doctype html>
 }
 
 /* ---------------------------------------------------------------------
-   Colorblind-safe palette (2026-08-22, Kiaan's explicit approval,
+   Colorblind-safe palette (2026-08-22, the product owner's explicit approval,
    requested alongside dark mode). Independent of the light/dark toggle
    above -- a colorblind user may want either, so this is a second
    attribute (data-colorblind), not folded into data-theme.
@@ -1502,6 +1514,30 @@ ol.steps li{margin-bottom:12px;font-size:15px}
 .t-won{background:var(--good-soft);color:var(--good)}
 .t-lost{background:var(--warn-soft);color:var(--warn)}
 .case p{font-size:14.5px;color:var(--body);margin:0;line-height:1.6}
+/* What you can do instead (recourse_resources.py): reuses .case cards. Every
+   link is a real <a> at the same 44px floor as every other target here, and
+   the kind tag is deliberately neutral (accent, not the green .t-won that
+   means "verified contact" elsewhere) -- it says who runs the thing, it
+   doesn't vouch for it. */
+.alt-group{margin:0 0 28px}
+.alt-group-title{font-size:17px;text-transform:none;letter-spacing:0;color:var(--ink);
+  font-weight:600;font-family:var(--font-sans);margin:0 0 6px}
+.alt-intro{font-size:14.5px;color:var(--body);line-height:1.6;margin:0 0 14px}
+.tag.alt-kind{background:var(--accent-soft);color:var(--accent)}
+.alt-res .alt-name{margin:0 0 4px}
+.alt-res .alt-what{margin:0 0 10px}
+.alt-res .alt-note{font-size:13.5px;color:var(--muted);margin:-2px 0 10px}
+.alt-link{display:inline-flex;align-items:center;min-height:44px;padding:9px 16px;
+  border:1px solid var(--border);border-radius:9px;font-size:14.5px;font-weight:600;
+  color:var(--accent);text-decoration:none;background:var(--card)}
+.alt-link:hover{border-color:var(--accent)}
+.alt-zip{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:4px 0 8px}
+.alt-zip-field{flex:0 1 160px;min-width:120px}
+.alt-zip-field label{margin-bottom:6px}
+.alt-res .alt-zip-err{color:var(--ink);font-size:13.5px;margin:0 0 8px}
+.alt-checked{font-size:13px;color:var(--muted);margin:6px 0 0}
+.alt-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0,0,0,0);white-space:nowrap;border:0}
 /* Feature 2: tracked-deadline list on the Check tab. Reuses .case's raised
    surface and the same crit/soon color logic as the results screen's own
    deadline clock -- one urgency vocabulary across the app, not a second one
@@ -1560,7 +1596,7 @@ details.section{background:var(--card);border:1px solid var(--line);border-left-
   border-radius:16px;padding:6px 20px;margin-bottom:14px;
   box-shadow:0 1px 2px rgba(17,17,19,.04),0 14px 28px -20px rgba(17,17,19,.28)}
 details.section:last-child{margin-bottom:0}
-/* Kiaan, 2026-09-02: "different colors not all just teal." The 10 Appeal
+/* The product owner, 2026-09-02: "different colors not all just teal." The 10 Appeal
    Builder sections are the most-scrolled-through screen in the app, so a
    repeating 4-hue cycle down their left edge is where real, visible color
    variety pays off most for the least risk -- purely decorative
@@ -1625,6 +1661,25 @@ details.section[open]{padding-bottom:20px}
 .tab:hover{color:var(--ink)}
 .tab[aria-current="page"]{color:var(--ink);background:var(--card);
   box-shadow:0 1px 2px rgba(17,17,19,.06),0 6px 14px -8px rgba(17,17,19,.28)}
+/* Desktop tab identity colors, matching the phone's bottom bar (same tokens, so dark
+   and colorblind modes follow for free). The color is a bar drawn as a BACKGROUND layer
+   in reserved padding under the label, so it can never sit on top of the words, even if
+   a label wraps to two lines. Dim when idle, full color when active, plus a tinted pill
+   behind the active tab. Text stays --muted/--ink so it keeps its own contrast. */
+.tab{--tab-pad:14px;padding-bottom:5px;
+  background-image:linear-gradient(var(--tab-dim,var(--line)),var(--tab-dim,var(--line)));
+  background-repeat:no-repeat;background-size:calc(100% - 2 * var(--tab-pad)) 3px;
+  background-position:center calc(100% - 1px)}
+.tab.t-check{--tab-dim:var(--accent);--tab-full:var(--accent);--tab-soft:var(--accent-soft)}
+.tab.t-build{--tab-dim:var(--nav-build-dim);--tab-full:var(--good);--tab-soft:var(--good-soft)}
+.tab.t-explore{--tab-dim:var(--nav-explore-dim);--tab-full:var(--info);--tab-soft:var(--info-soft)}
+.tab.t-community{--tab-dim:var(--nav-community-dim);--tab-full:var(--warn);--tab-soft:var(--warn-soft)}
+.tab.t-findhelp{--tab-dim:var(--nav-findhelp-dim);--tab-full:var(--pink);--tab-soft:var(--pink-soft)}
+/* Active tab: filled with its full identity color and white letters (--accent-contrast is
+   white in light mode and near-black in dark mode, where the identity colors are light, so
+   the letters are always readable). The filled pill is the indicator, so no bar under it. */
+.tab[aria-current="page"]{background-color:var(--tab-full,var(--accent));background-image:none;
+  color:var(--accent-contrast)}
 .icon-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;
   padding:0;border-radius:12px;border:0;background:var(--card);color:var(--ink);
   cursor:pointer;flex-shrink:0;box-shadow:0 1px 2px rgba(17,17,19,.05),0 6px 14px -10px rgba(17,17,19,.3)}
@@ -1641,6 +1696,7 @@ details.section[open]{padding-bottom:20px}
 #advocate-banner{max-width:760px;margin:10px auto 0;padding:9px 20px;
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   background:var(--accent-soft);color:var(--ink);font-size:13.5px;font-weight:600}
+#advocate-banner.hidden{display:none}
 #advocate-banner a{color:var(--ink);text-decoration:underline;min-height:44px;
   display:inline-flex;align-items:center}
 .bottomnav{display:none}
@@ -1668,7 +1724,7 @@ details.section[open]{padding-bottom:20px}
      dim (as in the static mockup) fails that floor for these hues, so the
      icon (3:1) carries the identity color while the text label stays
      --muted/--ink (4.5:1 text floor) rather than tinted per tab.
-     2026-08-18, Kiaan's explicit reassignment (icons only, not the text
+     2026-08-18, the product owner's explicit reassignment (icons only, not the text
      labels): Community takes the amber Explore used to carry, Explore
      moves to a new blue (--info), Find Help gets a new pink (--pink) --
      see the --info/--pink definitions in :root for why those are new,
@@ -1687,7 +1743,7 @@ details.section[open]{padding-bottom:20px}
   .bottomnav a[aria-current="page"].t-community::after{background:var(--warn)}
   .bottomnav a[aria-current="page"].t-findhelp .navicon{color:var(--pink);background:var(--pink-soft)}
   .bottomnav a[aria-current="page"].t-findhelp::after{background:var(--pink)}
-  /* 2026-09-05, Kiaan's explicit layout: Check is "the main feature," raised
+  /* 2026-09-05, the product owner's explicit layout: Check is "the main feature," raised
      above the bar in a filled teal circle with a white icon, like the
      center action button pattern other apps use (he named Too Good To Go).
      Unlike the other four tabs it never dims/changes on tap -- it's a
@@ -1739,11 +1795,11 @@ details.section[open]{padding-bottom:20px}
 <div class="topbar">
   <a href="#check" class="brand"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4.5 12.5l5 5.5L19.5 6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Recourse</a>
   <nav class="tabs" aria-label="Main">
-    <a href="#check" class="tab" data-view="check" data-i18n="nav_check">Check a denial</a>
-    <a href="#build" class="tab" data-view="build" data-i18n="nav_build">Build my appeal</a>
-    <a href="#explore" class="tab" data-view="explore" data-i18n="nav_explore">Explore &amp; Rights</a>
-    <a href="#community" class="tab" data-view="community" data-i18n="nav_community">Community</a>
-    <a href="#findhelp" class="tab" data-view="findhelp" data-i18n="nav_findhelp">Find help</a>
+    <a href="#check" class="tab t-check" data-view="check" data-i18n="nav_check">Check a denial</a>
+    <a href="#build" class="tab t-build" data-view="build" data-i18n="nav_build">Build my appeal</a>
+    <a href="#explore" class="tab t-explore" data-view="explore" data-i18n="nav_explore">Explore &amp; Rights</a>
+    <a href="#community" class="tab t-community" data-view="community" data-i18n="nav_community">Community</a>
+    <a href="#findhelp" class="tab t-findhelp" data-view="findhelp" data-i18n="nav_findhelp">Find help</a>
   </nav>
   <button type="button" class="icon-btn" id="settings-btn" aria-haspopup="dialog"
     aria-label="Settings">
@@ -1779,7 +1835,7 @@ details.section[open]{padding-bottom:20px}
   <form id="form">
 
     <div class="field">
-      <label for="cat" id="cat-field-anchor"><span data-i18n="check_cat_label">Type of care</span> <span class="hint" style="display:inline;font-weight:400" data-i18n="check_cat_starthere">-- start here</span></label>
+      <label for="cat" id="cat-field-anchor"><span data-i18n="check_cat_label">Type of care</span> <span class="hint" style="display:inline;font-weight:400" data-i18n="check_cat_starthere">(start here)</span></label>
       <p class="hint" data-i18n="check_cat_hint">Gets you a real number. Everything after just sharpens it.</p>
       <select id="cat"><option value="" data-i18n="check_choose">Choose…</option></select>
       <div id="instant-estimate" class="hidden case" style="margin-top:12px"></div>
@@ -1796,7 +1852,7 @@ details.section[open]{padding-bottom:20px}
     <div class="field">
       <label for="letter" data-i18n="check_letter_label">Your denial letter</label>
       <p class="hint"><span data-i18n="check_letter_hint">Paste the text, upload a PDF, or take a photo. Photos are
-      read entirely on your device -- never uploaded.</span> <span class="beta-tag" data-i18n="check_beta">Beta</span></p>
+      read entirely on your device, never uploaded.</span> <span class="beta-tag" data-i18n="check_beta">Beta</span></p>
       <textarea id="letter" placeholder="Paste the text of your denial letter here…" data-i18n-placeholder="check_letter_placeholder"></textarea>
       <div class="letter-actions">
         <label class="upload-btn" for="letter-file" data-i18n="check_upload_btn">Upload or photograph your letter</label>
@@ -1897,6 +1953,7 @@ details.section[open]{padding-bottom:20px}
 <div id="out" tabindex="-1"></div>
 
 <p class="disc" id="disc"></p>
+<p class="disc"><a href="#about" data-i18n="footer_about_link">About Recourse and where the data comes from</a></p>
 </section>
 
 <section id="view-build" class="view hidden">
@@ -1907,7 +1964,7 @@ details.section[open]{padding-bottom:20px}
     itself.</p>
   </header>
   <div id="build-empty" class="case">
-    <p data-i18n="build_empty_body">Check a denial first -- your appeal builder will
+    <p data-i18n="build_empty_body">Check a denial first. Your appeal builder will
     be ready here.</p>
     <p class="hint" style="margin:14px 0 8px"><span data-i18n="build_scan_hint">Have the letter? Scan it and we'll
     fill in what we can find.</span> <span class="beta-tag" data-i18n="check_beta">Beta</span></p>
@@ -1934,7 +1991,7 @@ details.section[open]{padding-bottom:20px}
   <header style="padding:24px 0 10px">
     <h1 class="view-h1" tabindex="-1" data-i18n="explore_h1">Explore the data</h1>
     <p class="hint" style="font-size:14.5px" data-i18n="explore_subhead">All 103,606 published decisions
-    this tool is built on -- no competitor lets you see the underlying data.</p>
+    this tool is built on, no competitor lets you see the underlying data.</p>
   </header>
   <div class="stat" id="stat"></div>
   <p class="hint" id="statnote"></p>
@@ -1968,7 +2025,7 @@ details.section[open]{padding-bottom:20px}
   <hr class="rule">
   <h2 class="subhead" data-i18n="explore_map_h2">Your deadline and process, all 56 jurisdictions</h2>
   <p class="hint" data-i18n="explore_map_intro">Green shading is a real overturn rate (California and New
-  York only -- elsewhere, no outcome data exists yet). Every state has real
+  York only. Elsewhere, no outcome data exists yet). Every state has real
   deadline data below; outage-affected states are marked in red.</p>
   <div class="map-legend">
     <span><i class="map-swatch good"></i> <span data-i18n="explore_map_legend_good">Overturn data (CA/NY)</span></span>
@@ -1987,33 +2044,33 @@ details.section[open]{padding-bottom:20px}
   </details>
   <p class="hint" style="margin-top:10px" data-i18n="explore_map_territories_note">Puerto Rico, Guam, American Samoa,
   the Northern Mariana Islands, and the U.S. Virgin Islands don't have a
-  standard place on this map projection -- find them in the table above.</p>
+  standard place on this map projection. Find them in the table above.</p>
 
   <div class="case hidden" id="verified-insurer" style="margin-top:28px"></div>
   <p class="hint" style="margin-top:14px" data-i18n="explore_insurer_note">Every other insurer name in this
   corpus, and every reviewer organization, is still an unverified merge or
-  an uncontrolled comparison -- neither is shown until that's checked.</p>
+  an uncontrolled comparison. Neither is shown until that's checked.</p>
 
   <hr class="rule">
   <header style="padding:10px 0">
     <h2 data-i18n="explore_rights_h2">Know your rights</h2>
     <p class="hint" style="font-size:14.5px" data-i18n="explore_rights_subhead">Useful even if you never run an
-    assessment -- the same facts Check a Denial uses, laid out on their own.</p>
+    assessment. The same facts Check a Denial uses, laid out on their own.</p>
   </header>
 
   <h3 data-i18n="explore_ladder_h3">The three-step ladder</h3>
   <p data-i18n="explore_ladder_intro">Every denial follows the same escalation path. Most people quit at step
-  zero -- that's the single biggest reason denials stand.</p>
+  zero. That's the single biggest reason denials stand.</p>
   <ol class="steps">
     <li><b data-i18n="explore_ladder1_b">The denial.</b> <span data-i18n="explore_ladder1_rest">Your plan denies, delays, or modifies a requested
     service. Common stated reasons: not medically necessary, experimental or
     investigational, out of network, or not covered.</span></li>
     <li><b data-i18n="explore_ladder2_b">Internal grievance, with the insurer.</b> <span data-i18n="explore_ladder2_rest">You file a complaint
     with your own plan. This step is usually mandatory before you can
-    escalate -- but not always: many states let you skip straight to external
+    escalate, but not always: many states let you skip straight to external
     review for experimental/investigational denials or genuinely urgent
     cases.</span></li>
-    <li><b data-i18n="explore_ladder3_b">External review -- independent, and binding.</b> <span data-i18n="explore_ladder3_rest">If the plan says
+    <li><b data-i18n="explore_ladder3_b">External review, independent, and binding.</b> <span data-i18n="explore_ladder3_rest">If the plan says
     no again, an outside reviewer decides, and if they rule in your favor,
     the plan is legally required to cover it and cannot appeal that
     decision. This is the step Recourse is built around.</span></li>
@@ -2023,8 +2080,7 @@ details.section[open]{padding-bottom:20px}
   <h3 data-i18n="explore_appealable_h3">What's appealable, and what isn't</h3>
   <ul class="clean">
     <li><b data-i18n="explore_appealable1_b">Appealable by external review:</b> <span data-i18n="explore_appealable1_rest">"not medically necessary,"
-    "experimental or investigational," and "lower level of care" denials --
-    these are clinical judgment calls, exactly what an outside reviewer has
+    "experimental or investigational," and "lower level of care" denials. These are clinical judgment calls, exactly what an outside reviewer has
     authority to overturn.</span></li>
     <li><b data-i18n="explore_appealable2_b">Not an external-review case:</b> <span data-i18n="explore_appealable2_rest">billing/coding errors (call the
     provider's billing department, not the insurer), being given wrong
@@ -2041,7 +2097,7 @@ details.section[open]{padding-bottom:20px}
   <h3 data-i18n="explore_erisa_h3">Your rights under ERISA</h3>
   <p data-i18n="explore_erisa_intro">If your coverage is through a self-funded employer plan (roughly
   two-thirds of people with employer coverage), your state's regulator
-  doesn't oversee it -- but you still have binding federal appeal rights, and
+  doesn't oversee it, but you still have binding federal appeal rights, and
   you're entitled to demand three things from your plan in writing:</p>
   <ol class="steps">
     <li data-i18n="explore_erisa_li1">The specific clinical rationale for the denial, applied to your
@@ -2057,16 +2113,16 @@ details.section[open]{padding-bottom:20px}
   <hr class="rule">
   <h3 data-i18n="explore_deadlines_h3">Filing deadlines by state</h3>
   <p class="hint" data-i18n="explore_deadlines_hint">Only California and New York are individually verified.
-  Everywhere else uses the conservative federal four-month floor -- your
+  Everywhere else uses the conservative federal four-month floor. Your
   denial letter's own date is always authoritative.</p>
   <div style="overflow-x:auto">__STATE_DEADLINE_TABLE__</div>
 
-  <div class="ferp"><b data-i18n="explore_ferp_important">Important -- live as of July 2026</b>__FERP_OUTAGE_NOTICE__</div>
+  <div class="ferp"><b data-i18n="explore_ferp_important">Important. Live as of July 2026</b>__FERP_OUTAGE_NOTICE__</div>
 
   <hr class="rule">
   <h3 data-i18n="explore_medicaid_h3">If you're on Medicaid</h3>
   <p data-i18n="explore_medicaid_p">Federal law prohibits providers from billing a Medicaid beneficiary for
-  covered services, even when a plan denies the claim -- this is usually
+  covered services, even when a plan denies the claim. This is usually
   settled between the hospital and the plan without you. If care was
   refused going forward, not just a past claim disputed, that's appealable.</p>
 
@@ -2077,19 +2133,14 @@ details.section[open]{padding-bottom:20px}
 <section id="view-findhelp" class="view hidden">
   <header style="padding:24px 0 10px">
     <h1 class="view-h1" tabindex="-1" data-i18n="findhelp_h1">Find help</h1>
-    <p class="hint" style="font-size:14.5px" data-i18n="findhelp_subhead">Real contacts, not just information
-    -- your state's regulator and free counseling, whether or not you're
-    appealing anything right now.</p>
+    <p class="hint" style="font-size:14.5px" data-i18n="findhelp_subhead">Find your state's regulator, free counseling, and ways to cut a bill or the price of a medicine, whether or not you're appealing anything right now.</p>
   </header>
 
   <div id="findhelp-map-wrap">
     <div id="findhelp-map" role="application"
       aria-label="Map of state insurance regulator contacts. Click a pin for that state's contact info, or use the state selector below instead."></div>
   </div>
-  <p class="hint" style="margin:8px 0 20px" data-i18n="findhelp_map_note">Map tiles load from
-  OpenStreetMap, the only part of Recourse that contacts another server --
-  nothing about your case is sent with it. The selector below shows the
-  same information if you'd rather skip the map.</p>
+  <p class="hint" style="margin:8px 0 20px" data-i18n="findhelp_map_note">The map loads its tiles from OpenStreetMap. Nothing about your case is sent with that request. The selector below shows the same information if you'd rather skip the map.</p>
 
   <div class="field">
     <button type="button" class="ghost" id="detect-state-btn" style="padding:11px 18px;
@@ -2105,6 +2156,11 @@ details.section[open]{padding-bottom:20px}
   <div id="fh-result"></div>
 
   <hr class="rule">
+  <h2 class="subhead" data-i18n="alt_findhelp_h2">Help paying for care</h2>
+  <p class="alt-intro" data-i18n="alt_findhelp_lead">Ways to cut a bill or the price of a medicine, whether or not you're appealing anything. Choose your state above to add the state-specific links.</p>
+  <div id="fh-alternatives"></div>
+
+  <hr class="rule">
   <h2 class="subhead" data-i18n="findhelp_national_h2">Always available, in every state</h2>
   <div id="fh-national"></div>
 </section>
@@ -2113,7 +2169,7 @@ details.section[open]{padding-bottom:20px}
   <header style="padding:24px 0 10px">
     <h1 class="view-h1" tabindex="-1" data-i18n="community_h1">Community</h1>
     <p class="hint" style="font-size:14.5px" data-i18n="community_subhead">What happened after the review
-    decision -- self-reported, anonymous, structured. No other patient
+    decision, self-reported, anonymous, structured. No other patient
     community does this.</p>
     <p class="hint"><a href="/guidelines" target="_blank" rel="noopener" data-i18n="community_guidelines_read">Read our community guidelines</a></p>
   </header>
@@ -2151,8 +2207,8 @@ details.section[open]{padding-bottom:20px}
         <label for="cr-outcome" data-i18n="community_outcome_label">What happened?</label>
         <select id="cr-outcome" required>
           <option value="" data-i18n="check_choose">Choose…</option>
-          <option value="won" data-i18n="community_outcome_won">Won -- denial overturned</option>
-          <option value="lost" data-i18n="community_outcome_lost">Lost -- denial upheld</option>
+          <option value="won" data-i18n="community_outcome_won">Won, denial overturned</option>
+          <option value="lost" data-i18n="community_outcome_lost">Lost, denial upheld</option>
           <option value="waiting" data-i18n="community_outcome_waiting">Still waiting</option>
         </select>
       </div>
@@ -2166,8 +2222,7 @@ details.section[open]{padding-bottom:20px}
       </div>
       <div class="field">
         <label for="cr-freetext"><span data-i18n="community_freetext_label">What would you tell someone in your situation?</span> <span class="opt" data-i18n="community_freetext_optional">(optional, up to 500 characters)</span></label>
-        <p class="hint" data-i18n="community_freetext_hint">Read by a person before it's shown to anyone else --
-        don't include your name, your provider's name, or anything else
+        <p class="hint" data-i18n="community_freetext_hint">Read by a person before it's shown to anyone else. Don't include your name, your provider's name, or anything else
         identifying.</p>
         <textarea id="cr-freetext" maxlength="500" rows="4"></textarea>
       </div>
@@ -2215,13 +2270,83 @@ details.section[open]{padding-bottom:20px}
   <hr class="rule">
   <p class="hint"><span data-i18n="caseload_footer_prefix">Done helping people for now? Turning this off in</span>
   <a href="#" onclick="event.preventDefault(); openSettings();" data-i18n="settings_title">Settings</a>
-  <span data-i18n="caseload_footer_suffix">just hides this view -- it doesn't delete your caseload.</span></p>
+  <span data-i18n="caseload_footer_suffix">just hides this view. It doesn't delete your caseload.</span></p>
+</section>
+
+<section id="view-about" class="view hidden">
+  <header style="padding:24px 0 10px">
+    <h1 class="view-h1" tabindex="-1" data-i18n="about_h1">About Recourse</h1>
+    <p class="hint" style="font-size:14.5px;margin-bottom:0" data-i18n="about_subhead">A free tool for people whose health insurance isn't covering what they need.</p>
+  </header>
+
+  <div class="case">
+    <h2 class="subhead" data-i18n="about_why_h2">Why it exists</h2>
+    <p style="margin:0 0 12px" data-i18n="about_why_p1">A lot of people are underinsured: they have health insurance, but it doesn't cover what they actually need. Some get a denial they could win on appeal, and most never appeal. Many don't know they're allowed to, or how long they have, or whether it's worth trying. Others hit a limit no appeal can fix, like a drug the plan excludes or a hospital bill they can't pay, and no one tells them what to do next.</p>
+    <p style="margin:0" data-i18n="about_why_p2">The answers already exist. States publish the results of thousands of appeals, but not in a form a person dealing with a denial can easily use. Recourse turns those public decisions into your deadline, your odds, and a first draft of your appeal letter.</p>
+  </div>
+
+  <div class="case">
+    <h2 class="subhead" data-i18n="about_data_h2">Where the data comes from</h2>
+    <p style="margin:0 0 8px" data-i18n="about_data_p1">The odds come from more than 103,000 real independent medical review decisions, from 2001 to 2026, published by two states:</p>
+    <ul class="clean">
+      <li><a href="https://data.chhs.ca.gov/dataset/independent-medical-review-imr-determinations-trend" target="_blank" rel="noopener noreferrer">California Department of Managed Health Care, Independent Medical Review determinations</a>
+        <span class="hint" style="display:block;margin:0" data-i18n="about_src_ca">Published through the state's open data portal.</span></li>
+      <li><a href="https://www.dfs.ny.gov/public-appeal/search" target="_blank" rel="noopener noreferrer">New York Department of Financial Services, External Appeal database</a>
+        <span class="hint" style="display:block;margin:0" data-i18n="about_src_ny">A public search of external appeal decisions.</span></li>
+    </ul>
+    <p style="margin:14px 0 8px" data-i18n="about_data_p2">Filing deadlines come from the federal claim rules and from each state's own rules:</p>
+    <ul class="clean">
+      <li><a href="https://www.law.cornell.edu/cfr/text/29/2560.503-1" target="_blank" rel="noopener noreferrer">29 CFR 2560.503-1</a>
+        <span class="hint" style="display:block;margin:0" data-i18n="about_rule_erisa">The rule for employer plans.</span></li>
+      <li><a href="https://www.law.cornell.edu/cfr/text/45/147.136" target="_blank" rel="noopener noreferrer">45 CFR 147.136</a>
+        <span class="hint" style="display:block;margin:0" data-i18n="about_rule_aca">The rule for ACA plans.</span></li>
+    </ul>
+    <p style="margin:14px 0 0" data-i18n="about_data_p3">California's data is free to use for noncommercial purposes, and Recourse is free and noncommercial. Treatments are grouped into categories so similar cases can be counted together, and the excerpts you see are shortened but not reworded. Recourse isn't affiliated with or endorsed by California, New York, or either agency.</p>
+  </div>
+
+  <div class="case">
+    <h2 class="subhead" data-i18n="about_does_h2">What it does</h2>
+    <ul class="clean" style="margin:0">
+      <li data-i18n="about_does_1">Estimates your odds from similar past decisions and shows how many cases the estimate rests on.</li>
+      <li data-i18n="about_does_2">Works out your filing deadline from your state and plan type. Deadlines are estimates, and the date on your denial letter is the one that counts.</li>
+      <li data-i18n="about_does_3">Lists the evidence that has mattered in similar cases, so you know what to ask your doctor for.</li>
+      <li data-i18n="about_does_4">Drafts an appeal letter from a fixed template, with real excerpts from overturned cases.</li>
+      <li data-i18n="alt_about_does">Points you to real help when an appeal isn't the answer, such as drug company assistance programs, hospital charity care, and low-cost clinics.</li>
+      <li data-i18n="about_does_5">Keeps your progress and deadlines on your own device.</li>
+      <li data-i18n="about_does_6">Reads a photo or PDF of your denial letter to fill in the form. Photos are read on your device and never uploaded. It's still in beta.</li>
+    </ul>
+  </div>
+
+  <div class="case">
+    <h2 class="subhead" data-i18n="about_doesnt_h2">What it doesn't do</h2>
+    <ul class="clean warn" style="margin:0">
+      <li data-i18n="about_doesnt_1">It isn't legal or medical advice, and it can't promise an outcome.</li>
+      <li data-i18n="about_doesnt_2">It doesn't use AI to write anything. The odds come from a standard statistical model, and the letter is a template plus real quotes. An AI can make up a citation, and you'd be mailing it to your insurer under your own name.</li>
+      <li data-i18n="about_doesnt_3">It only learns from California and New York decisions. Other states have their own rules and reviewers, so treat odds for other states as a rough guide.</li>
+      <li data-i18n="about_doesnt_4">It doesn't store what you type in Check or Build. The only things stored are the two opt-in features described under Privacy in Settings: deadline reminders and Community reports.</li>
+      <li data-i18n="about_doesnt_5">The Spanish version is a first draft and hasn't been reviewed by a professional translator yet.</li>
+    </ul>
+  </div>
+
+  <div class="case __ANALYTICS_HIDDEN__">
+    <h2 class="subhead" data-i18n="about_privacy_h2">Counting users</h2>
+    <p style="margin:0" data-i18n="about_privacy_p">Recourse counts how many people use it and which screens they reach, using TelemetryDeck. It uses no cookies, never stores IP addresses, and never receives anything you type. There's an off switch under Privacy in Settings.</p>
+  </div>
+
+  <div class="case __CONTACT_HIDDEN__">
+    <h2 class="subhead" data-i18n="about_contact_h2">Contact</h2>
+    <p style="margin:0 0 8px" data-i18n="about_contact_p">Questions, corrections, and feedback are welcome.</p>
+    <p style="font-weight:600;margin:0 0 8px"><a id="about-email" href="#about" data-user="__CONTACT_USER__" data-domain="__CONTACT_DOMAIN__">email</a></p>
+    <p style="margin:0" data-i18n="about_contact_p2">If you work with people who are dealing with denials or bills they can't pay, we'd especially like to hear what's missing.</p>
+  </div>
+
+  <p class="hint"><a href="#check" data-i18n="about_back">Back to Check a denial</a></p>
 </section>
 
 </main>
 </div>
 
-<!-- 2026-09-05: reordered per Kiaan's explicit layout call -- Check (raised,
+<!-- 2026-09-05: reordered per the product owner's explicit layout call -- Check (raised,
      center) with Build directly right of it and the two least-used tabs
      (Community, Find Help) pushed to the far corners. Explore directly
      left of Check is my own judgment call, not something he specified --
@@ -2275,6 +2400,7 @@ details.section[open]{padding-bottom:20px}
 <div id="settings-panel" class="hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
   <button type="button" class="ghost panel-close" id="settings-close" aria-label="Close settings" data-i18n="settings_close">Close</button>
   <h2 id="settings-title" data-i18n="settings_title">Settings</h2>
+  <p class="hint" style="margin:0 0 14px"><a href="#about" id="settings-about-link" data-i18n="settings_about_link">About Recourse and where the data comes from</a></p>
 
   <details class="section">
     <summary><h3 style="display:inline" data-i18n="settings_privacy_h3">Privacy</h3><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"
@@ -2282,25 +2408,20 @@ details.section[open]{padding-bottom:20px}
       aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></summary>
   <p class="hint"><b data-i18n="settings_privacy_bold">We don't store anything from the Check or Build
   tools. If you post to the Community, we store what you post.</b></p>
-  <p class="hint" data-i18n="settings_privacy_p1">Nothing you type, paste, or upload in Check or Build is
-  sent to or stored on our servers. Photos are read entirely on your
-  device -- the image and its text never leave your phone.</p>
-  <p class="hint" data-i18n="settings_privacy_p2">Photo reading works in airplane mode -- once the reading
-  tool downloads, it never needs a connection again. Pasted text and PDFs
-  are read once, in memory, then discarded.</p>
-  <p class="hint" data-i18n="settings_privacy_p3">Appeal Builder progress and tracked deadlines save on
-  your device only (browser storage) -- never sent to us, and you can
-  clear them any time.</p>
-  <p class="hint" data-i18n="settings_privacy_p4">Two exceptions, both opt-in. Reminders store a push
-  address and the reminder date only -- never your denial reason,
-  treatment, plan, or state -- deleted the moment it's sent or you stop
-  tracking.</p>
-  <p class="hint" data-i18n="settings_privacy_p5">Posting a Community report stores what you share
-  (category, outcome, state, plan, any note) to show others -- never your
-  name, so don't add identifying details yourself. A person reviews it
-  first, and you can delete it any time.</p>
-  <p class="hint" data-i18n="settings_privacy_p6">Advocate mode's caseload and client labels work the same
-  way: saved on this device only, never sent to us.</p>
+  <p class="hint" data-i18n="settings_privacy_p1">What you type, paste, or upload in Check or Build isn't stored on our servers. Photos are read entirely on your device. The image and its text never leave your phone.</p>
+  <p class="hint" data-i18n="settings_privacy_p2">Photo reading works in airplane mode. Once the reading tool has downloaded, it never needs a connection again. Pasted text and PDFs are read once, in memory, then discarded.</p>
+  <p class="hint" data-i18n="settings_privacy_p3">Appeal Builder progress and tracked deadlines are saved on your device only (in your browser's storage). They're never sent to us, and you can clear them any time.</p>
+  <p class="hint" data-i18n="settings_privacy_p4">Two exceptions, both opt-in. Reminders store only a push address and the reminder date, never your denial reason, treatment, plan, or state. They're deleted as soon as the reminder is sent or you stop tracking.</p>
+  <p class="hint" data-i18n="settings_privacy_p5">Posting a Community report stores what you share (category, outcome, state, plan, and any note) so others can see it. It never includes your name, so don't add identifying details yourself. A person reviews each report first, and you can delete yours any time.</p>
+  <p class="hint" data-i18n="settings_privacy_p6">Advocate mode works the same way for its caseload and client labels: they're saved on this device only and never sent to us.</p>
+  <div id="analytics-privacy" class="__ANALYTICS_HIDDEN__">
+    <p class="hint" data-i18n="settings_privacy_p7">Usage counts. To see how many people use Recourse and which screens they reach, this app sends anonymous counts to TelemetryDeck, a privacy-focused service that uses no cookies and never stores IP addresses. Each count is only a step name, like "opened the Build tab", plus a random ID your device makes, sent only as a scrambled hash. It never includes anything you type, any health information, or your location. Turn it off below, or with your browser's Do Not Track setting.</p>
+    <label class="check" style="font-weight:600">
+      <input type="checkbox" id="analytics-toggle">
+      <span data-i18n="settings_analytics_toggle">Share anonymous usage counts</span>
+    </label>
+    <p class="hint hidden" id="analytics-dnt-note" data-i18n="settings_analytics_dnt">Your browser's Do Not Track setting is on, so this is already off.</p>
+  </div>
   </details>
 
   <h3 data-i18n="settings_appearance_h3">Appearance</h3>
@@ -2353,6 +2474,69 @@ const pct = x => (x*100).toFixed(0) + '%';
 // This is the one place that needs to be safe by default rather than
 // wrapped inline each time.
 const safeLocalGet = key => { try{ return localStorage.getItem(key); }catch(e){ return null; } };
+
+// -- anonymous usage counts (TelemetryDeck) ----------------------------
+// Off unless the server injects an app ID. Sends only the fixed signal names
+// below (plus a tab name from a fixed list), never form values or page content.
+const ANALYTICS_APP_ID = __ANALYTICS_APP_ID__;
+const ANALYTICS_TEST_MODE = __ANALYTICS_TEST_MODE__;
+const ANALYTICS_URL = 'https://nom.telemetrydeck.com/v2/';
+const ANALYTICS_ID_KEY = 'recourse_analytics_id';
+const ANALYTICS_OFF_KEY = 'recourse_analytics_off';
+const ANALYTICS_SIGNALS = new Set(['AppOpened', 'TabViewed', 'CheckStarted', 'CheckSubmitted',
+  'ResultsShown', 'BuildStarted', 'LetterCopied', 'LetterPrinted']);
+const ANALYTICS_TABS = new Set(['check', 'build', 'explore', 'community', 'findhelp', 'caseload', 'about']);
+const analyticsSession = Math.random().toString(36).slice(2);
+const analyticsSent = new Set();
+let analyticsUserHash = null;
+
+function analyticsBrowserOptedOut(){
+  return navigator.globalPrivacyControl === true || navigator.doNotTrack === '1'
+    || window.doNotTrack === '1' || navigator.msDoNotTrack === '1';
+}
+function analyticsWanted(){
+  return !analyticsBrowserOptedOut() && safeLocalGet(ANALYTICS_OFF_KEY) !== '1';
+}
+function analyticsEnabled(){
+  return !!ANALYTICS_APP_ID && analyticsWanted() && !!(window.crypto && crypto.subtle);
+}
+function setAnalyticsOn(on){
+  try{
+    if(on) localStorage.removeItem(ANALYTICS_OFF_KEY);
+    else { localStorage.setItem(ANALYTICS_OFF_KEY, '1'); localStorage.removeItem(ANALYTICS_ID_KEY); }
+  }catch(e){}
+  if(!on) analyticsUserHash = null;
+}
+async function analyticsHashedUser(){
+  if(analyticsUserHash) return analyticsUserHash;
+  let id = safeLocalGet(ANALYTICS_ID_KEY);
+  if(!id){
+    id = crypto.randomUUID ? crypto.randomUUID()
+      : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+    try{ localStorage.setItem(ANALYTICS_ID_KEY, id); }catch(e){}
+  }
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id));
+  analyticsUserHash = Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+  return analyticsUserHash;
+}
+function track(type, tab){
+  try{
+    if(!ANALYTICS_SIGNALS.has(type) || !analyticsEnabled()) return;
+    if(type === 'TabViewed' && !ANALYTICS_TABS.has(tab)) return;
+    const key = type + ':' + (type === 'TabViewed' ? tab : '');
+    if(analyticsSent.has(key)) return;
+    analyticsSent.add(key);
+    analyticsHashedUser().then(user => {
+      const body = {clientUser: user, sessionID: analyticsSession, appID: ANALYTICS_APP_ID, type,
+        telemetryClientVersion: 'Recourse 1 (TelemetryDeck JavaScriptSDK 2.0.4 wire format)'};
+      if(type === 'TabViewed') body.payload = {tab};
+      if(ANALYTICS_TEST_MODE) body.isTestMode = true;
+      return fetch(ANALYTICS_URL, {method: 'POST', mode: 'cors',
+        signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined,
+        headers: {'Content-Type': 'application/json'}, body: JSON.stringify([body])});
+    }).catch(() => {});
+  }catch(e){}
+}
 
 // -- P2-4: hardening pass ---------------------------------------------
 // One fetch wrapper for the whole app so every API call times out
@@ -2413,6 +2597,7 @@ function friendlyFetchError(e){
 // exactly how this was found -- live, not a caching artifact).
 let EXPLORE = null;
 let FIND_HELP = null;
+let lastAlternatives = null; // the results screen's "What you can do instead" payload, kept so a language switch can redraw it
 let lastAssessBody = null; // so the Appeal Builder can re-request just the letter
 let lastCaseLabel = null;  // {category, plan, state} for the results screen's case-context line
 let lastDeadlineInfo = null; // {deadline, days_left, urgency} -- what "Track this deadline" reads
@@ -2442,7 +2627,7 @@ const I18N = {
     nav_build: 'Build my appeal', nav_build_short: 'Build',
     build_h2: 'Build your appeal',
     build_subhead: "A real appeal has ten parts, not one checklist. Confirm what you have, and your letter builds itself.",
-    build_empty_body: "Check a denial first -- your appeal builder will be ready here.",
+    build_empty_body: "Check a denial first. Your appeal builder will be ready here.",
     build_empty_cta: 'Check a denial',
     build_cta_title: 'Your appeal builder is ready',
     build_cta_body: 'Ten sections, filtered to your case. Confirm your evidence and your letter builds itself.',
@@ -2479,9 +2664,9 @@ const I18N = {
     map_table_th_state: 'State', map_table_th_process: 'Process',
     map_table_th_filing: 'Filing window', map_table_th_confidence: 'Confidence',
     rebuttal_rate_line: (n) => `of ${n} similarly-reasoned cases were overturned.`,
-    rebuttal_small_sample: (n) => `Only ${n} closely matching case${n === 1 ? '' : 's'} found in the published record -- too few for a reliable rate.`,
+    rebuttal_small_sample: (n) => `Only ${n} closely matching case${n === 1 ? '' : 's'} found in the published record. Too few for a reliable rate.`,
     tag_overturned: 'overturned',
-    rebuttal_no_example: 'No closely matching overturned case was found for this specific reasoning -- the general evidence and criteria guidance elsewhere in this builder still applies.',
+    rebuttal_no_example: 'No closely matching overturned case was found for this specific reasoning. The general evidence and criteria guidance elsewhere in this builder still applies.',
     rebuttal_reason_n: (n) => `Reason ${n}:`,
     rebuttal_edit_reasons: 'Edit reasons',
     reason_confirm_found: (n) => `${n} likely reason${n===1?'':'s'} found. Edit, uncheck, or add what's missing.`,
@@ -2494,16 +2679,16 @@ const I18N = {
     reason_confirm_placeholder: 'e.g. Does not meet InterQual criteria for inpatient admission',
     print_stated_reasons: (n) => `The plan's stated reason${n === 1 ? '' : 's'} for denial:`,
     reqdocs_h2: 'Two more requests you can send right now',
-    reqdocs_intro: "Neither depends on your appeal being finished -- send the ERISA request now, since what it gets back is what your appeal should rebut.",
+    reqdocs_intro: "Neither depends on your appeal being finished. Send the ERISA request now, since what it gets back is what your appeal should rebut.",
     reqdocs_erisa_h2: 'ERISA records request (to your plan)',
     reqdocs_erisa_hint: "Demands the three things you're legally entitled to in writing: the clinical rationale, the guideline applied, and what would get this approved.",
     reqdocs_copy: 'Copy',
     reqdocs_medrec_h2: 'Medical records request (to your provider)',
     reqdocs_medrec_hint: 'Requests the specific records this type of appeal actually needs, already filled in for your category.',
-    detect_success: (name) => `Detected: ${name}. Not right? Pick your state below instead -- this never overrides your own choice.`,
-    detect_failed: "Couldn't detect your location -- no problem, just pick your state below.",
-    letter_found_reasons_no_cat: (n) => `Found ${n} likely reason${n === 1 ? '' : 's'} in your letter, but couldn't tell what type of care this is for -- choose it above to continue.`,
-    letter_found_nothing: "Got the text, but couldn't automatically tell the type of care or the reason -- choose the type of care above, and check the reason below.",
+    detect_success: (name) => `Detected: ${name}. Not right? Pick your state below instead. This never overrides your own choice.`,
+    detect_failed: "Couldn't detect your location, no problem, just pick your state below.",
+    letter_found_reasons_no_cat: (n) => `Found ${n} likely reason${n === 1 ? '' : 's'} in your letter, but couldn't tell what type of care this is for. Choose it above to continue.`,
+    letter_found_nothing: "Got the text, but couldn't automatically tell the type of care or the reason. Choose the type of care above, and check the reason below.",
     caseload_empty: 'No cases yet. Run a Check assessment for a client, then click "Add to caseload" on their results.',
     caseload_advocate_off: "This view is for people helping more than one person with an appeal. Turn on Advocate mode in Settings to start building a caseload.",
     caseload_stat_total: (n) => `total case${n===1?'':'s'}`,
@@ -2515,7 +2700,7 @@ const I18N = {
     community_delete_post: 'Delete my post',
     community_no_reports: 'No reports yet. Be the first.',
     community_no_reports_cat: 'No reports yet for this type of care. Be the first.',
-    community_agg_small: (n) => `${n} report${n === 1 ? '' : 's'} so far -- not enough yet for a reliable percentage (need 20).`,
+    community_agg_small: (n) => `${n} report${n === 1 ? '' : 's'} so far, not enough yet for a reliable percentage (need 20).`,
     community_agg_full: (n, ratePct) => `${n} reports. ${ratePct} of resolved cases were overturned.`,
     community_outcome_won_tag: 'Won', community_outcome_lost_tag: 'Lost',
     community_outcome_waiting_tag: 'Still waiting',
@@ -2530,9 +2715,9 @@ const I18N = {
     stage_expected_by: 'Expected by',
     stage_overdue: 'overdue',
     stage_expected_within: (h) => `Expected within ${h}`,
-    stage_overdue_warning: (who) => `This response is overdue. An unanswered appeal is itself grounds for escalation -- consider calling your ${who} directly, or your state insurance regulator (see Find Help).`,
+    stage_overdue_warning: (who) => `This response is overdue. An unanswered appeal is itself grounds for escalation. Consider calling your ${who} directly, or your state insurance regulator (see Find Help).`,
     stage_reviewer: 'external reviewer', stage_plan: 'plan',
-    stage_mark_won: 'Mark resolved -- won', stage_mark_lost: 'Mark resolved -- lost',
+    stage_mark_won: 'Mark as won', stage_mark_lost: 'Mark as lost',
     stage_mark_as: (label) => `Mark '${label}'`,
     request_type_label_erisa: 'ERISA records request',
     request_type_label_medical_records: 'Medical records request',
@@ -2541,11 +2726,11 @@ const I18N = {
     request_type_to_lmn: 'your prescriber',
     request_mark_sent: (to) => `Mark sent to ${to}`,
     request_sent_on: (date) => `sent ${date}`,
-    request_days_ago_followup: (days) => `${days} days ago -- consider following up`,
+    request_days_ago_followup: (days) => `${days} days ago, consider following up`,
     request_sent_header: 'Requests sent',
     build_no_citations: 'No closely matching overturned New York case was found for this description.',
     build_statement_placeholder: 'Write what happened, in your own words.',
-    build_statement_note: 'Your own words, included verbatim -- nothing here is rewritten for you.',
+    build_statement_note: 'Your own words, included verbatim. Nothing here is rewritten for you.',
     track_deadline_cta: 'Track this deadline',
     track_deadline_on: 'Tracking ✓',
     track_deadline_note: "We'll save this on this device and, if you allow notifications, remind you at 30, 14, 3 and 1 days out.",
@@ -2557,13 +2742,13 @@ const I18N = {
     saved_case_one_day: '1 day left',
     saved_case_days_left: (n) => `${n} days left`,
     saved_case_reminders_on: 'Reminders on',
-    push_permission_denied: "Notifications are off for this site, so reminders can't reach you in the background -- this deadline is still tracked and will show whenever you open the app.",
+    push_permission_denied: "Notifications are off for this site, so reminders can't reach you in the background. This deadline is still tracked and will show whenever you open the app.",
     push_unsupported: "This browser doesn't support push notifications, but this deadline is still tracked below.",
     settings_language_h3: 'Language',
     settings_language_hint: "Your generated appeal letter always stays in English, since it's addressed to your insurer.",
     check_h1: 'Check your denial',
     check_subhead: 'A few questions. Then your deadline, your odds, and a draft letter.',
-    check_cat_label: 'Type of care', check_cat_starthere: '-- start here',
+    check_cat_label: 'Type of care', check_cat_starthere: '(start here)',
     check_cat_hint: 'Gets you a real number. Everything after just sharpens it.',
     check_choose: 'Choose…',
     check_othersub_label: 'What kind of service was this, more specifically?',
@@ -2572,7 +2757,7 @@ const I18N = {
     check_othersub_notlisted: 'Not listed / prefer not to say',
     check_rest_optional: 'The rest is optional.',
     check_letter_label: 'Your denial letter',
-    check_letter_hint: 'Paste the text, upload a PDF, or take a photo. Photos are read entirely on your device -- never uploaded.',
+    check_letter_hint: 'Paste the text, upload a PDF, or take a photo. Photos are read entirely on your device, never uploaded.',
     check_beta: 'Beta',
     check_letter_placeholder: 'Paste the text of your denial letter here…',
     check_upload_btn: 'Upload or photograph your letter',
@@ -2615,12 +2800,49 @@ const I18N = {
     settings_close: 'Close', settings_title: 'Settings',
     settings_privacy_h3: 'Privacy',
     settings_privacy_bold: "We don't store anything from the Check or Build tools. If you post to the Community, we store what you post.",
-    settings_privacy_p1: 'Nothing you type, paste, or upload in Check or Build is sent to or stored on our servers. Photos are read entirely on your device -- the image and its text never leave your phone.',
-    settings_privacy_p2: "Photo reading works in airplane mode -- once the reading tool downloads, it never needs a connection again. Pasted text and PDFs are read once, in memory, then discarded.",
-    settings_privacy_p3: 'Appeal Builder progress and tracked deadlines save on your device only (browser storage) -- never sent to us, and you can clear them any time.',
-    settings_privacy_p4: 'Two exceptions, both opt-in. Reminders store a push address and the reminder date only -- never your denial reason, treatment, plan, or state -- deleted the moment it\'s sent or you stop tracking.',
-    settings_privacy_p5: "Posting a Community report stores what you share (category, outcome, state, plan, any note) to show others -- never your name, so don't add identifying details yourself. A person reviews it first, and you can delete it any time.",
-    settings_privacy_p6: "Advocate mode's caseload and client labels work the same way: saved on this device only, never sent to us.",
+    settings_privacy_p1: "What you type, paste, or upload in Check or Build isn't stored on our servers. Photos are read entirely on your device. The image and its text never leave your phone.",
+    settings_privacy_p2: 'Photo reading works in airplane mode. Once the reading tool has downloaded, it never needs a connection again. Pasted text and PDFs are read once, in memory, then discarded.',
+    settings_privacy_p3: "Appeal Builder progress and tracked deadlines are saved on your device only (in your browser's storage). They're never sent to us, and you can clear them any time.",
+    settings_privacy_p4: "Two exceptions, both opt-in. Reminders store only a push address and the reminder date, never your denial reason, treatment, plan, or state. They're deleted as soon as the reminder is sent or you stop tracking.",
+    settings_privacy_p5: "Posting a Community report stores what you share (category, outcome, state, plan, and any note) so others can see it. It never includes your name, so don't add identifying details yourself. A person reviews each report first, and you can delete yours any time.",
+    settings_privacy_p6: "Advocate mode works the same way for its caseload and client labels: they're saved on this device only and never sent to us.",
+    settings_privacy_p7: `Usage counts. To see how many people use Recourse and which screens they reach, this app sends anonymous counts to TelemetryDeck, a privacy-focused service that uses no cookies and never stores IP addresses. Each count is only a step name, like "opened the Build tab", plus a random ID your device makes, sent only as a scrambled hash. It never includes anything you type, any health information, or your location. Turn it off below, or with your browser's Do Not Track setting.`,
+    settings_analytics_toggle: 'Share anonymous usage counts',
+    settings_analytics_dnt: "Your browser's Do Not Track setting is on, so this is already off.",
+    settings_about_link: 'About Recourse and where the data comes from',
+    footer_about_link: 'About Recourse and where the data comes from',
+    about_h1: 'About Recourse',
+    about_subhead: "A free tool for people whose health insurance isn't covering what they need.",
+    about_why_h2: 'Why it exists',
+    about_why_p1: "A lot of people are underinsured: they have health insurance, but it doesn't cover what they actually need. Some get a denial they could win on appeal, and most never appeal. Many don't know they're allowed to, or how long they have, or whether it's worth trying. Others hit a limit no appeal can fix, like a drug the plan excludes or a hospital bill they can't pay, and no one tells them what to do next.",
+    about_why_p2: 'The answers already exist. States publish the results of thousands of appeals, but not in a form a person dealing with a denial can easily use. Recourse turns those public decisions into your deadline, your odds, and a first draft of your appeal letter.',
+    about_data_h2: 'Where the data comes from',
+    about_data_p1: 'The odds come from more than 103,000 real independent medical review decisions, from 2001 to 2026, published by two states:',
+    about_src_ca: "Published through the state's open data portal.",
+    about_src_ny: 'A public search of external appeal decisions.',
+    about_data_p2: "Filing deadlines come from the federal claim rules and from each state's own rules:",
+    about_rule_erisa: 'The rule for employer plans.',
+    about_rule_aca: 'The rule for ACA plans.',
+    about_data_p3: "California's data is free to use for noncommercial purposes, and Recourse is free and noncommercial. Treatments are grouped into categories so similar cases can be counted together, and the excerpts you see are shortened but not reworded. Recourse isn't affiliated with or endorsed by California, New York, or either agency.",
+    about_does_h2: 'What it does',
+    about_does_1: 'Estimates your odds from similar past decisions and shows how many cases the estimate rests on.',
+    about_does_2: 'Works out your filing deadline from your state and plan type. Deadlines are estimates, and the date on your denial letter is the one that counts.',
+    about_does_3: 'Lists the evidence that has mattered in similar cases, so you know what to ask your doctor for.',
+    about_does_4: 'Drafts an appeal letter from a fixed template, with real excerpts from overturned cases.',
+    about_does_5: 'Keeps your progress and deadlines on your own device.',
+    about_does_6: "Reads a photo or PDF of your denial letter to fill in the form. Photos are read on your device and never uploaded. It's still in beta.",
+    about_doesnt_h2: "What it doesn't do",
+    about_doesnt_1: "It isn't legal or medical advice, and it can't promise an outcome.",
+    about_doesnt_2: "It doesn't use AI to write anything. The odds come from a standard statistical model, and the letter is a template plus real quotes. An AI can make up a citation, and you'd be mailing it to your insurer under your own name.",
+    about_doesnt_3: 'It only learns from California and New York decisions. Other states have their own rules and reviewers, so treat odds for other states as a rough guide.',
+    about_doesnt_4: "It doesn't store what you type in Check or Build. The only things stored are the two opt-in features described under Privacy in Settings: deadline reminders and Community reports.",
+    about_doesnt_5: "The Spanish version is a first draft and hasn't been reviewed by a professional translator yet.",
+    about_privacy_h2: 'Counting users',
+    about_privacy_p: "Recourse counts how many people use it and which screens they reach, using TelemetryDeck. It uses no cookies, never stores IP addresses, and never receives anything you type. There's an off switch under Privacy in Settings.",
+    about_contact_h2: 'Contact',
+    about_contact_p: 'Questions, corrections, and feedback are welcome.',
+    about_contact_p2: "If you work with people who are dealing with denials or bills they can't pay, we'd especially like to hear what's missing.",
+    about_back: 'Back to Check a denial',
     settings_appearance_h3: 'Appearance',
     settings_appearance_hint: "Defaults to matching your phone or browser's own setting.",
     settings_theme_system: 'System', settings_theme_light: 'Light', settings_theme_dark: 'Dark',
@@ -2630,71 +2852,71 @@ const I18N = {
     settings_advocate_hint: "Helping more than one person? Turn this on for a caseload sorted by urgency, with stats across everyone you're helping.",
     settings_advocate_checkbox: "I'm helping multiple people with their appeals",
     explore_h1: 'Explore the data',
-    explore_subhead: 'All 103,606 published decisions this tool is built on -- no competitor lets you see the underlying data.',
+    explore_subhead: 'All 103,606 published decisions this tool is built on, no competitor lets you see the underlying data.',
     explore_chart_category: 'Overturn rate by type of care',
     explore_sort_common: 'Most common', explore_sort_highest: 'Highest odds',
     explore_chart_trend: 'The trend, 2001–2026',
     explore_chart_coverage: 'Overturn rate by type of coverage',
     explore_chart_castate: 'California vs. New York',
     explore_map_h2: 'Your deadline and process, all 56 jurisdictions',
-    explore_map_intro: 'Green shading is a real overturn rate (California and New York only -- elsewhere, no outcome data exists yet). Every state has real deadline data below; outage-affected states are marked in red.',
+    explore_map_intro: 'Green shading is a real overturn rate (California and New York only. Elsewhere, no outcome data exists yet). Every state has real deadline data below; outage-affected states are marked in red.',
     explore_map_legend_good: 'Overturn data (CA/NY)',
     explore_map_legend_outage: 'Federal outage',
     explore_map_legend_neutral: 'No outcome data',
     explore_map_table_toggle: 'See this as a table instead',
-    explore_map_territories_note: "Puerto Rico, Guam, American Samoa, the Northern Mariana Islands, and the U.S. Virgin Islands don't have a standard place on this map projection -- find them in the table above.",
-    explore_insurer_note: "Every other insurer name in this corpus, and every reviewer organization, is still an unverified merge or an uncontrolled comparison -- neither is shown until that's checked.",
+    explore_map_territories_note: "Puerto Rico, Guam, American Samoa, the Northern Mariana Islands, and the U.S. Virgin Islands don't have a standard place on this map projection. Find them in the table above.",
+    explore_insurer_note: "Every other insurer name in this corpus, and every reviewer organization, is still an unverified merge or an uncontrolled comparison. Neither is shown until that's checked.",
     explore_rights_h2: 'Know your rights',
-    explore_rights_subhead: 'Useful even if you never run an assessment -- the same facts Check a Denial uses, laid out on their own.',
+    explore_rights_subhead: 'Useful even if you never run an assessment. The same facts Check a Denial uses, laid out on their own.',
     explore_ladder_h3: 'The three-step ladder',
-    explore_ladder_intro: "Every denial follows the same escalation path. Most people quit at step zero -- that's the single biggest reason denials stand.",
+    explore_ladder_intro: "Every denial follows the same escalation path. Most people quit at step zero. That's the single biggest reason denials stand.",
     explore_ladder1_b: 'The denial.',
     explore_ladder1_rest: 'Your plan denies, delays, or modifies a requested service. Common stated reasons: not medically necessary, experimental or investigational, out of network, or not covered.',
     explore_ladder2_b: 'Internal grievance, with the insurer.',
-    explore_ladder2_rest: 'You file a complaint with your own plan. This step is usually mandatory before you can escalate -- but not always: many states let you skip straight to external review for experimental/investigational denials or genuinely urgent cases.',
-    explore_ladder3_b: 'External review -- independent, and binding.',
+    explore_ladder2_rest: 'You file a complaint with your own plan. This step is usually mandatory before you can escalate, but not always: many states let you skip straight to external review for experimental/investigational denials or genuinely urgent cases.',
+    explore_ladder3_b: 'External review, independent, and binding.',
     explore_ladder3_rest: 'If the plan says no again, an outside reviewer decides, and if they rule in your favor, the plan is legally required to cover it and cannot appeal that decision. This is the step Recourse is built around.',
     explore_appealable_h3: "What's appealable, and what isn't",
     explore_appealable1_b: 'Appealable by external review:',
-    explore_appealable1_rest: '"not medically necessary," "experimental or investigational," and "lower level of care" denials -- these are clinical judgment calls, exactly what an outside reviewer has authority to overturn.',
+    explore_appealable1_rest: '"not medically necessary," "experimental or investigational," and "lower level of care" denials. These are clinical judgment calls, exactly what an outside reviewer has authority to overturn.',
     explore_appealable2_b: 'Not an external-review case:',
     explore_appealable2_rest: "billing/coding errors (call the provider's billing department, not the insurer), being given wrong information (file a grievance and a regulator complaint instead), and flat plan exclusions (a reviewer can't add coverage your plan document excludes).",
     explore_appealable3_b: 'Its own federal process:',
     explore_appealable3_rest: 'out-of-network and surprise bills go through the No Surprises Act, not medical review.',
     explore_appealable_hint: "Recourse's Check tab runs this exact routing logic on your actual denial and tells you which of these you're in.",
     explore_erisa_h3: 'Your rights under ERISA',
-    explore_erisa_intro: "If your coverage is through a self-funded employer plan (roughly two-thirds of people with employer coverage), your state's regulator doesn't oversee it -- but you still have binding federal appeal rights, and you're entitled to demand three things from your plan in writing:",
+    explore_erisa_intro: "If your coverage is through a self-funded employer plan (roughly two-thirds of people with employer coverage), your state's regulator doesn't oversee it, but you still have binding federal appeal rights, and you're entitled to demand three things from your plan in writing:",
     explore_erisa_li1: 'The specific clinical rationale for the denial, applied to your actual medical circumstances.',
     explore_erisa_li2: 'A copy of the internal rule, guideline, or clinical criteria the plan relied on.',
     explore_erisa_li3: 'A description of exactly what additional information would get the claim approved.',
     explore_erisa_hint: "If the plan doesn't provide these, that failure is itself grounds for overturning the denial on appeal.",
     explore_deadlines_h3: 'Filing deadlines by state',
-    explore_deadlines_hint: "Only California and New York are individually verified. Everywhere else uses the conservative federal four-month floor -- your denial letter's own date is always authoritative.",
-    explore_ferp_important: 'Important -- live as of July 2026',
+    explore_deadlines_hint: "Only California and New York are individually verified. Everywhere else uses the conservative federal four-month floor. Your denial letter's own date is always authoritative.",
+    explore_ferp_important: 'Important. Live as of July 2026',
     explore_medicaid_h3: "If you're on Medicaid",
-    explore_medicaid_p: "Federal law prohibits providers from billing a Medicaid beneficiary for covered services, even when a plan denies the claim -- this is usually settled between the hospital and the plan without you. If care was refused going forward, not just a past claim disputed, that's appealable.",
+    explore_medicaid_p: "Federal law prohibits providers from billing a Medicaid beneficiary for covered services, even when a plan denies the claim. This is usually settled between the hospital and the plan without you. If care was refused going forward, not just a past claim disputed, that's appealable.",
     explore_check_own_denial: 'Check your own denial →',
     findhelp_h1: 'Find help',
-    findhelp_subhead: "Real contacts, not just information -- your state's regulator and free counseling, whether or not you're appealing anything right now.",
-    findhelp_map_note: "Map tiles load from OpenStreetMap, the only part of Recourse that contacts another server -- nothing about your case is sent with it. The selector below shows the same information if you'd rather skip the map.",
+    findhelp_subhead: "Find your state's regulator, free counseling, and ways to cut a bill or the price of a medicine, whether or not you're appealing anything right now.",
+    findhelp_map_note: "The map loads its tiles from OpenStreetMap. Nothing about your case is sent with that request. The selector below shows the same information if you'd rather skip the map.",
     findhelp_detect_btn: 'Detect my state automatically',
     findhelp_state_label: 'Or choose your state',
     findhelp_national_h2: 'Always available, in every state',
     community_h1: 'Community',
-    community_subhead: 'What happened after the review decision -- self-reported, anonymous, structured. No other patient community does this.',
+    community_subhead: 'What happened after the review decision, self-reported, anonymous, structured. No other patient community does this.',
     community_guidelines_read: 'Read our community guidelines',
     community_new_btn: 'Report your outcome',
     community_plan_notsure: 'Not sure / prefer not to say',
     community_state_label: 'State',
     community_outcome_label: 'What happened?',
-    community_outcome_won: 'Won -- denial overturned',
-    community_outcome_lost: 'Lost -- denial upheld',
+    community_outcome_won: 'Won, denial overturned',
+    community_outcome_lost: 'Lost, denial upheld',
     community_outcome_waiting: 'Still waiting',
     community_days_label: 'How many days did it take, start to decision?',
     community_sections_label: 'Which parts of the Appeal Builder did you actually use?',
     community_freetext_label: 'What would you tell someone in your situation?',
     community_freetext_optional: '(optional, up to 500 characters)',
-    community_freetext_hint: "Read by a person before it's shown to anyone else -- don't include your name, your provider's name, or anything else identifying.",
+    community_freetext_hint: "Read by a person before it's shown to anyone else. Don't include your name, your provider's name, or anything else identifying.",
     community_agegate: 'I am 13 years of age or older',
     community_submit: 'Submit report',
     community_agree_prefix: 'By posting, you agree to our',
@@ -2706,7 +2928,7 @@ const I18N = {
     caseload_subhead: "Everyone you're helping, sorted by urgency. Saved on this device only.",
     caseload_sort_h2: 'Sort by', caseload_sort_urgency: 'Urgency', caseload_sort_client: 'Client',
     caseload_footer_prefix: 'Done helping people for now? Turning this off in',
-    caseload_footer_suffix: "just hides this view -- it doesn't delete your caseload.",
+    caseload_footer_suffix: "just hides this view. It doesn't delete your caseload.",
     result_check_different: 'Check a different denial',
     result_important: 'Important',
     result_next_steps: 'What to do next',
@@ -2744,28 +2966,105 @@ const I18N = {
     cat_caption: (label, ratePct, n) => `${label} has the highest overturn rate shown here, at ${ratePct} across ${n} cases.`,
     year_caption: (firstRate, firstYear, lastRate, lastYear, firstN, lastN) =>
       `Overturn rate rose from ${firstRate} in ${firstYear} to ${lastRate} in ${lastYear} `
-      + `(combined CA and NY). Early years have far fewer cases and are noisier -- ${firstYear} is only `
+      + `(combined CA and NY). Early years have far fewer cases and are noisier. ${firstYear} is only `
       + `${firstN} decisions, versus ${lastN} in ${lastYear}.`,
-    coverage_caption: (key, ratePct, n) => `${key} is overturned most often, at ${ratePct} across ${n} cases -- `
-      + `this is where the strongest human stakes are, and often where the fighter is an unpaid family caregiver.`,
+    coverage_caption: (key, ratePct, n) => `${key} is overturned most often, at ${ratePct} across ${n} cases. `
+      + `This is where the strongest human stakes are, and often where the fighter is an unpaid family caregiver.`,
     state_name_ny: 'New York',
     state_caption: (nameA, nameB) => `${nameA} and ${nameB} `
-      + `run separate, independent review programs -- this compares their overturn rates side by side, `
+      + `run separate, independent review programs. This compares their overturn rates side by side, `
       + `not one national number.`,
+
+    // -- What you can do instead (recourse_resources.py) --------------------
+    // The product owner, 2026-09-20: strings go through the translation layer, but NO
+    // Spanish yet -- every key below is English-only on purpose and is listed
+    // as pending in test_recourse.py's parity check (all of them start with
+    // alt_, and that prefix is the only thing the check lets go untranslated).
+    // Group keys are alt_g_<group>_title/_intro; resource keys are
+    // alt_r_<resource>_what/_cta, matching the ids in recourse_resources.py.
+    alt_h3: 'What you can do instead',
+    alt_lead_results: "An appeal won't fix this one, but you still have options. These are real places to start. Recourse isn't affiliated with any of them, none can promise a result, and anything you type on their sites goes to them, not to Recourse.",
+    alt_checked: (date) => `We last checked every link on this page on ${date}. Programs change, so if a site looks different from what we describe, go by the site.`,
+    alt_findhelp_h2: 'Help paying for care',
+    alt_findhelp_lead: "Ways to cut a bill or the price of a medicine, whether or not you're appealing anything. Choose your state above to add the state-specific links.",
+    alt_about_does: "Points you to real help when an appeal isn't the answer, such as drug company assistance programs, hospital charity care, and low-cost clinics.",
+    alt_new_tab: '(opens in a new tab)',
+    alt_kind_government: 'Government site',
+    alt_kind_nonprofit: 'Nonprofit',
+    alt_kind_industry: 'Drug industry group',
+    alt_kind_company: 'Company',
+    alt_kind_directory: 'Directory',
+    alt_zip_label: 'Your ZIP code',
+    alt_zip_invalid: 'Enter a 5-digit ZIP code.',
+    alt_zip_privacy: "Your ZIP code goes straight to HRSA's site. Recourse doesn't see it.",
+    alt_zip_state_hint: (name) => `Search near a ZIP code in ${name}.`,
+
+    alt_g_patient_assistance_title: 'Ask the drug maker for free or low-cost medicine',
+    alt_g_patient_assistance_intro: "Many drug companies run programs that give free or reduced-price medicine to people who can't afford it, and some accept people who have insurance. They're called patient assistance programs, and most people never hear about them. Each program sets its own rules, usually based on your income, your insurance, and the medicine. Some need to be renewed every year, and some limit or exclude people who qualify for Medicare or Medicaid. The sites below let you look up your medicine and see what exists. You apply through the program itself, not through these sites.",
+    alt_r_americas_medicines_what: "A free search tool from PhRMA, the drug industry's trade group. Enter your medicine and a few details about you, and it lists manufacturer programs that might help. It doesn't take applications itself. It used to be called the Medicine Assistance Tool.",
+    alt_r_americas_medicines_cta: 'Search your medicine',
+    alt_r_rxassist_what: "A directory of patient assistance programs, with the application forms for each. It's run by a health-tech company, RxVantage, and started in 1999 with funding from the Robert Wood Johnson Foundation.",
+    alt_r_rxassist_cta: 'Search the directory',
+    alt_r_needymeds_pap_what: 'A national nonprofit that keeps searchable lists of drug company assistance programs, coupons, and low-cost clinics. Look up your medicine by brand or generic name.',
+    alt_r_needymeds_pap_cta: 'Look up your medicine',
+
+    alt_g_charity_care_title: 'Ask the hospital to reduce or cancel the bill',
+    alt_g_charity_care_intro: "Nonprofit hospitals are required by federal tax law (section 501(r), added by the Affordable Care Act) to have a written financial assistance policy, often called charity care, and to make it widely public. It has to say who qualifies and how to apply. People who qualify can't be charged more than insured patients are generally billed for emergency or medically necessary care. Each hospital sets its own income cutoffs and decides who qualifies, but it can't skip having the policy. Many for-profit hospitals have one too. Ask the billing office for the 'financial assistance policy' by name.",
+    alt_r_irs_501r_what: "The IRS's own explanation of what a nonprofit hospital's financial assistance policy has to include. Handy if the billing office says it doesn't have one.",
+    alt_r_irs_501r_cta: 'Read the IRS page',
+    alt_r_dollarfor_what: "A nonprofit that helps you apply for hospital financial assistance, free. You answer a short screening form, they prepare the application and send it to the hospital, and they work with the hospital for you. Donors fund it. It can't promise a result, because the hospital makes the final decision.",
+    alt_r_dollarfor_cta: 'Get help from Dollar For',
+    alt_r_dollarfor_state_what: "Dollar For's plain-language summary of your state's charity care law, such as application deadlines. Some states add rules on top of the federal ones, and some have none of their own.",
+    alt_r_dollarfor_state_cta: (name) => `See ${name}'s rules`,
+
+    alt_g_clinics_title: 'Get care at a low-cost or sliding-scale clinic',
+    alt_g_clinics_intro: "Community health centers are federally funded clinics. HRSA, the agency that funds them, says they adjust fees based on your income and family size and serve everyone, even people who can't pay. Many have on-site pharmacies with discounted prescriptions. There are about 1,400 of them, at more than 16,000 locations in every state and territory, and they offer medical, dental, and mental health care, among other services.",
+    alt_r_hrsa_finder_what: "HRSA's official search for health centers. Type your ZIP code to see the ones nearest you.",
+    alt_r_hrsa_finder_cta: 'Find health centers',
+    alt_r_hrsa_finder_open: 'Open the finder',
+    alt_r_needymeds_clinics_what: "A separate directory from NeedyMeds of free, low-cost, and sliding-scale clinics, including dental, mental health, and substance use clinics. NeedyMeds notes that a listed clinic isn't necessarily free, so call first.",
+    alt_r_needymeds_clinics_cta: 'Search clinics',
+
+    alt_g_rx_discounts_title: 'Lower the price of a medicine',
+    alt_g_rx_discounts_intro: "If your plan won't cover a medicine, there are still ways to pay less. A discount card can lower the cash price at the pharmacy, some drug makers sell directly to patients at a listed price, and some states run programs that help with drug costs. Prices can differ between pharmacies, so compare before you fill the prescription.",
+    alt_r_needymeds_card_what: 'A free discount card, and phone app, from the nonprofit NeedyMeds. Show it at the pharmacy to pay a lower cash price on many prescriptions. NeedyMeds also has a price look-up so you can compare pharmacies.',
+    alt_r_needymeds_card_cta: 'Get the free card',
+    alt_r_direct_purchase_what: "Some drug makers let you buy directly from them at a listed price. These are called direct purchase programs, and each manufacturer decides whether and how to offer one. America's Medicines, the same PhRMA tool as above, explains how they work.",
+    alt_r_direct_purchase_cta: 'Read about direct purchase',
+    alt_r_medicare_spap_what: 'Some states run their own programs to help pay for prescriptions. Many are limited to certain groups, such as older adults, people with disabilities, or people living with HIV, and some work alongside Medicare Part D. Medicare.gov keeps an official list by state.',
+    alt_r_medicare_spap_cta: 'Check your state',
+    alt_r_medicare_spap_cta_state: (name) => `See what ${name} offers`,
+    alt_r_medicare_spap_listed: (name) => `Medicare.gov lists a program for ${name}. Read who it covers, since some are limited to specific groups.`,
+    alt_r_medicare_spap_none: (name) => `Medicare.gov's list doesn't show a state program for ${name}, but it may not include everything. The free SHIP counselors under the Help tab can double-check.`,
+    alt_r_medicare_spap_pick: 'Choose your state on that page to see if it has one.',
+
+    alt_g_medicaid_billing_title: "If you have Medicaid and you're being billed",
+    alt_g_medicaid_billing_intro: "Under federal rules, a provider that takes part in Medicaid has to accept Medicaid's payment as payment in full, plus any small copay Medicaid allows. So if a Medicaid provider bills you for a service Medicaid covers, that's generally not allowed. There are exceptions, such as a provider that doesn't take Medicaid or a service Medicaid doesn't cover, so confirm with the people below. Start by telling the billing office you have Medicaid, giving them your Medicaid ID, and asking them to bill Medicaid instead. Ask for their answer in writing.",
+    alt_r_state_medicaid_agency_what: "Medicaid.gov lists every state's Medicaid agency and phone number, including who to call about claims. Pick your state on the page.",
+    alt_r_state_medicaid_agency_cta: 'Find your state agency',
+    alt_r_state_medicaid_agency_state: (name) => `Choose ${name} from the list on that page.`,
+    alt_r_medicaid_rule_what: 'The federal rule itself (42 CFR 447.15). You can point to it when you talk to the billing office.',
+    alt_r_medicaid_rule_cta: 'Read the rule',
+    alt_r_cfpb_complaint_what: 'If the bill has gone to a debt collector or shown up on your credit report, you can file a complaint with the Consumer Financial Protection Bureau. It takes complaints about debt collection and credit reports and sends them to the company for a response.',
+    alt_r_cfpb_complaint_cta: 'File a complaint',
+    alt_r_lawhelp_what: "A national directory of free legal help from nonprofit legal aid groups, organized by state. Useful if the billing doesn't stop.",
+    alt_r_lawhelp_cta: 'Find legal help',
+    alt_r_naag_what: "Lists the attorney general's office for every state, DC, and the territories. Check your attorney general's site for how to report a billing problem.",
+    alt_r_naag_cta: 'Find your attorney general',
   },
-  // P3-5, started 2026-08-27 per Kiaan's explicit go-ahead ("translate
+  // P3-5, started 2026-08-27 per the product owner's explicit go-ahead ("translate
   // everything but the letter"). The generated appeal letter itself is
   // deliberately excluded (settings_language_hint says so directly) --
   // it's addressed to an English-speaking insurer either way. This table
   // is a first draft, not yet reviewed by a fluent Spanish speaker --
   // legal/medical terms carry real consequences if wrong, same standard
   // this project already held itself to for state regulator contacts.
-  // Flagged to Kiaan; do not treat this as final until reviewed.
+  // Flagged to the product owner; do not treat this as final until reviewed.
   es: {
     nav_build: 'Preparar mi apelación', nav_build_short: 'Preparar',
     build_h2: 'Prepara tu apelación',
     build_subhead: 'Una apelación real tiene diez partes, no una sola lista. Confirma lo que tienes y tu carta se genera sola.',
-    build_empty_body: 'Primero verifica una negación -- tu creador de apelaciones estará listo aquí.',
+    build_empty_body: 'Primero verifica una negación. Tu creador de apelaciones estará listo aquí.',
     build_empty_cta: 'Verificar una negación',
     build_cta_title: 'Tu creador de apelaciones está listo',
     build_cta_body: 'Diez secciones, filtradas según tu caso. Confirma tu evidencia y tu carta se genera sola.',
@@ -2802,9 +3101,9 @@ const I18N = {
     map_table_th_state: 'Estado', map_table_th_process: 'Proceso',
     map_table_th_filing: 'Plazo de presentación', map_table_th_confidence: 'Confianza',
     rebuttal_rate_line: (n) => `de ${n} casos con razonamiento similar fueron revocados.`,
-    rebuttal_small_sample: (n) => `Solo se encontraron ${n} caso${n === 1 ? '' : 's'} muy similares en el registro publicado -- muy pocos para una tasa confiable.`,
+    rebuttal_small_sample: (n) => `Solo se encontraron ${n} caso${n === 1 ? '' : 's'} muy similares en el registro publicado. Muy pocos para una tasa confiable.`,
     tag_overturned: 'revocado',
-    rebuttal_no_example: 'No se encontró ningún caso revocado que coincida de cerca con este razonamiento específico -- la evidencia general y la guía de criterios en otras partes de este creador siguen aplicando.',
+    rebuttal_no_example: 'No se encontró ningún caso revocado que coincida de cerca con este razonamiento específico. La evidencia general y la guía de criterios en otras partes de este creador siguen aplicando.',
     rebuttal_reason_n: (n) => `Motivo ${n}:`,
     rebuttal_edit_reasons: 'Editar motivos',
     reason_confirm_found: (n) => `${n} motivo${n===1?'':'s'} probable${n===1?'':'s'} encontrado${n===1?'':'s'}. Edítalos, desmárcalos o añade lo que falte.`,
@@ -2817,16 +3116,16 @@ const I18N = {
     reason_confirm_placeholder: 'p. ej., no cumple con los criterios de InterQual para admisión hospitalaria',
     print_stated_reasons: (n) => `El motivo${n === 1 ? '' : 's'} declarado${n === 1 ? '' : 's'} del plan para la negación:`,
     reqdocs_h2: 'Dos solicitudes más que puedes enviar ahora mismo',
-    reqdocs_intro: 'Ninguna depende de que termines tu apelación -- envía la solicitud ERISA ahora, ya que lo que responda es lo que tu apelación debe refutar.',
+    reqdocs_intro: 'Ninguna depende de que termines tu apelación. Envía la solicitud ERISA ahora, ya que lo que responda es lo que tu apelación debe refutar.',
     reqdocs_erisa_h2: 'Solicitud de expedientes ERISA (a tu plan)',
     reqdocs_erisa_hint: 'Exige por escrito las tres cosas a las que tienes derecho legal: el razonamiento clínico, la guía aplicada, y qué se necesitaría para aprobar esto.',
     reqdocs_copy: 'Copiar',
     reqdocs_medrec_h2: 'Solicitud de expedientes médicos (a tu proveedor)',
     reqdocs_medrec_hint: 'Solicita los expedientes específicos que este tipo de apelación realmente necesita, ya completados para tu categoría.',
-    detect_success: (name) => `Detectado: ${name}. ¿No es correcto? Elige tu estado abajo en su lugar -- esto nunca anula tu propia elección.`,
-    detect_failed: 'No se pudo detectar tu ubicación -- no hay problema, solo elige tu estado abajo.',
-    letter_found_reasons_no_cat: (n) => `Encontramos ${n} motivo${n === 1 ? '' : 's'} probable${n === 1 ? '' : 's'} en tu carta, pero no pudimos determinar el tipo de atención -- elígelo arriba para continuar.`,
-    letter_found_nothing: 'Obtuvimos el texto, pero no pudimos determinar automáticamente el tipo de atención ni el motivo -- elige el tipo de atención arriba, y verifica el motivo abajo.',
+    detect_success: (name) => `Detectado: ${name}. ¿No es correcto? Elige tu estado abajo en su lugar. Esto nunca anula tu propia elección.`,
+    detect_failed: 'No se pudo detectar tu ubicación, no hay problema, solo elige tu estado abajo.',
+    letter_found_reasons_no_cat: (n) => `Encontramos ${n} motivo${n === 1 ? '' : 's'} probable${n === 1 ? '' : 's'} en tu carta, pero no pudimos determinar el tipo de atención, elígelo arriba para continuar.`,
+    letter_found_nothing: 'Obtuvimos el texto, pero no pudimos determinar automáticamente el tipo de atención ni el motivo. Elige el tipo de atención arriba, y verifica el motivo abajo.',
     caseload_empty: 'Aún no hay casos. Haz una evaluación en Verificar para un cliente, luego haz clic en "Añadir a la lista de casos" en sus resultados.',
     caseload_advocate_off: 'Esta vista es para personas que ayudan a más de una persona con su apelación. Activa el modo defensor(a) en Configuración para empezar a crear una lista de casos.',
     caseload_stat_total: (n) => `caso${n===1?'':'s'} en total`,
@@ -2838,7 +3137,7 @@ const I18N = {
     community_delete_post: 'Eliminar mi publicación',
     community_no_reports: 'Aún no hay reportes. Sé el primero/la primera.',
     community_no_reports_cat: 'Aún no hay reportes para este tipo de atención. Sé el primero/la primera.',
-    community_agg_small: (n) => `${n} reporte${n === 1 ? '' : 's'} hasta ahora -- todavía no son suficientes para un porcentaje confiable (se necesitan 20).`,
+    community_agg_small: (n) => `${n} reporte${n === 1 ? '' : 's'} hasta ahora. Todavía no son suficientes para un porcentaje confiable (se necesitan 20).`,
     community_agg_full: (n, ratePct) => `${n} reportes. ${ratePct} de los casos resueltos fueron revocados.`,
     community_outcome_won_tag: 'Ganado', community_outcome_lost_tag: 'Perdido',
     community_outcome_waiting_tag: 'Todavía esperando',
@@ -2853,9 +3152,9 @@ const I18N = {
     stage_expected_by: 'Se espera para el',
     stage_overdue: 'vencido',
     stage_expected_within: (h) => `Se espera dentro de ${h}`,
-    stage_overdue_warning: (who) => `Esta respuesta está vencida. Una apelación sin respuesta es en sí misma motivo de escalamiento -- considera llamar directamente a tu ${who}, o al regulador de seguros de tu estado (ver Buscar ayuda).`,
+    stage_overdue_warning: (who) => `Esta respuesta está vencida. Una apelación sin respuesta es en sí misma motivo de escalamiento. Considera llamar directamente a tu ${who}, o al regulador de seguros de tu estado (ver Buscar ayuda).`,
     stage_reviewer: 'revisor externo', stage_plan: 'plan',
-    stage_mark_won: 'Marcar como resuelto -- ganado', stage_mark_lost: 'Marcar como resuelto -- perdido',
+    stage_mark_won: 'Marcar como ganado', stage_mark_lost: 'Marcar como perdido',
     stage_mark_as: (label) => `Marcar '${label}'`,
     request_type_label_erisa: 'Solicitud de expedientes ERISA',
     request_type_label_medical_records: 'Solicitud de expedientes médicos',
@@ -2864,11 +3163,11 @@ const I18N = {
     request_type_to_lmn: 'tu médico',
     request_mark_sent: (to) => `Marcar como enviado a ${to}`,
     request_sent_on: (date) => `enviado ${date}`,
-    request_days_ago_followup: (days) => `hace ${days} días -- considera dar seguimiento`,
+    request_days_ago_followup: (days) => `hace ${days} días, considera dar seguimiento`,
     request_sent_header: 'Solicitudes enviadas',
     build_no_citations: 'No se encontró ningún caso de Nueva York con resultado revocado que coincida de cerca con esta descripción.',
     build_statement_placeholder: 'Escribe lo que pasó, con tus propias palabras.',
-    build_statement_note: 'Tus propias palabras, incluidas tal cual -- nada aquí se reescribe por ti.',
+    build_statement_note: 'Tus propias palabras, incluidas tal cual. Nada aquí se reescribe por ti.',
     track_deadline_cta: 'Seguir este plazo',
     track_deadline_on: 'Siguiendo ✓',
     track_deadline_note: 'Guardaremos esto en este dispositivo y, si permites notificaciones, te avisaremos a los 30, 14, 3 y 1 días.',
@@ -2880,13 +3179,13 @@ const I18N = {
     saved_case_one_day: '1 día restante',
     saved_case_days_left: (n) => `${n} días restantes`,
     saved_case_reminders_on: 'Recordatorios activados',
-    push_permission_denied: 'Las notificaciones están desactivadas para este sitio, así que los recordatorios no pueden llegarte en segundo plano -- este plazo se sigue registrando y aparecerá cada vez que abras la app.',
+    push_permission_denied: 'Las notificaciones están desactivadas para este sitio, así que los recordatorios no pueden llegarte en segundo plano. Este plazo se sigue registrando y aparecerá cada vez que abras la app.',
     push_unsupported: 'Este navegador no admite notificaciones push, pero este plazo se sigue registrando abajo.',
     settings_language_h3: 'Idioma',
     settings_language_hint: 'Tu carta de apelación generada siempre queda en inglés, ya que está dirigida a tu aseguradora.',
     check_h1: 'Verifica tu negación',
     check_subhead: 'Unas pocas preguntas. Luego tu plazo, tus probabilidades y un borrador de carta.',
-    check_cat_label: 'Tipo de atención', check_cat_starthere: '-- empieza aquí',
+    check_cat_label: 'Tipo de atención', check_cat_starthere: '(empieza aquí)',
     check_cat_hint: 'Te da un número real. Todo lo demás solo lo afina.',
     check_choose: 'Elige…',
     check_othersub_label: '¿Qué tipo de servicio fue, más específicamente?',
@@ -2895,7 +3194,7 @@ const I18N = {
     check_othersub_notlisted: 'No aparece en la lista / prefiero no decir',
     check_rest_optional: 'El resto es opcional.',
     check_letter_label: 'Tu carta de negación',
-    check_letter_hint: 'Pega el texto, sube un PDF o toma una foto. Las fotos se leen completamente en tu dispositivo -- nunca se suben.',
+    check_letter_hint: 'Pega el texto, sube un PDF o toma una foto. Las fotos se leen completamente en tu dispositivo, nunca se suben.',
     check_beta: 'Beta',
     check_letter_placeholder: 'Pega aquí el texto de tu carta de negación…',
     check_upload_btn: 'Sube o fotografía tu carta',
@@ -2938,12 +3237,49 @@ const I18N = {
     settings_close: 'Cerrar', settings_title: 'Configuración',
     settings_privacy_h3: 'Privacidad',
     settings_privacy_bold: 'No guardamos nada de las herramientas Verificar o Preparar. Si publicas en la Comunidad, guardamos lo que publiques.',
-    settings_privacy_p1: 'Nada de lo que escribas, pegues o subas en Verificar o Preparar se envía ni se guarda en nuestros servidores. Las fotos se leen completamente en tu dispositivo -- la imagen y su texto nunca salen de tu teléfono.',
-    settings_privacy_p2: 'La lectura de fotos funciona en modo avión -- una vez que se descarga la herramienta de lectura, ya no necesita conexión. El texto pegado y los PDF se leen una sola vez, en memoria, y luego se descartan.',
-    settings_privacy_p3: 'El progreso del Creador de Apelaciones y los plazos guardados se guardan solo en tu dispositivo (almacenamiento del navegador) -- nunca se nos envían, y puedes borrarlos cuando quieras.',
-    settings_privacy_p4: 'Dos excepciones, ambas opcionales. Los recordatorios guardan solo una dirección de notificación y la fecha del recordatorio -- nunca el motivo de tu negación, tratamiento, plan o estado -- y se eliminan en cuanto se envían o dejas de seguir el caso.',
-    settings_privacy_p5: 'Publicar un reporte en la Comunidad guarda lo que compartas (categoría, resultado, estado, plan, cualquier nota) para mostrárselo a otros -- nunca tu nombre, así que no agregues tú mismo/a detalles que te identifiquen. Una persona lo revisa primero, y puedes eliminarlo cuando quieras.',
-    settings_privacy_p6: 'El modo defensor(a) y las etiquetas de clientes funcionan igual: se guardan solo en este dispositivo, nunca se nos envían.',
+    settings_privacy_p1: 'Lo que escribes, pegas o subes en Verificar o Preparar no se guarda en nuestros servidores. Las fotos se leen completamente en tu dispositivo. La imagen y su texto nunca salen de tu teléfono.',
+    settings_privacy_p2: 'La lectura de fotos funciona en modo avión. Una vez que se descarga la herramienta de lectura, ya no necesita conexión. El texto pegado y los PDF se leen una sola vez, en memoria, y luego se descartan.',
+    settings_privacy_p3: 'El progreso del Creador de Apelaciones y los plazos guardados se conservan solo en tu dispositivo (en el almacenamiento del navegador). Nunca se nos envían, y puedes borrarlos cuando quieras.',
+    settings_privacy_p4: 'Dos excepciones, ambas opcionales. Los recordatorios guardan solo una dirección de notificación y la fecha del recordatorio, nunca el motivo de tu negación, tratamiento, plan o estado. Se eliminan en cuanto se envía el recordatorio o dejas de seguir el caso.',
+    settings_privacy_p5: 'Publicar un reporte en la Comunidad guarda lo que compartas (categoría, resultado, estado, plan y cualquier nota) para que otros puedan verlo. Nunca incluye tu nombre, así que no agregues tú mismo/a detalles que te identifiquen. Una persona revisa cada reporte primero, y puedes eliminar el tuyo cuando quieras.',
+    settings_privacy_p6: 'El modo defensor(a) funciona igual para su lista de casos y las etiquetas de clientes: se guardan solo en este dispositivo y nunca se nos envían.',
+    settings_privacy_p7: `Conteo de uso. Para saber cuántas personas usan Recourse y a qué pantallas llegan, esta app envía conteos anónimos a TelemetryDeck, un servicio enfocado en la privacidad que no usa cookies y nunca guarda direcciones IP. Cada conteo es solo el nombre de un paso, como "abrió la pestaña Preparar", más un ID aleatorio que crea tu dispositivo y que se envía solo como un código cifrado. Nunca incluye nada de lo que escribas, información de salud ni tu ubicación. Puedes desactivarlo abajo o con la opción No rastrear de tu navegador.`,
+    settings_analytics_toggle: 'Compartir conteos de uso anónimos',
+    settings_analytics_dnt: 'Tu navegador tiene activada la opción No rastrear, así que esto ya está desactivado.',
+    settings_about_link: 'Acerca de Recourse y de dónde vienen los datos',
+    footer_about_link: 'Acerca de Recourse y de dónde vienen los datos',
+    about_h1: 'Acerca de Recourse',
+    about_subhead: 'Una herramienta gratuita para personas cuyo seguro médico no cubre lo que necesitan.',
+    about_why_h2: 'Por qué existe',
+    about_why_p1: 'Muchas personas están subaseguradas: tienen seguro médico, pero no cubre lo que realmente necesitan. Algunas reciben una negación que podrían ganar apelando, y la mayoría nunca apela. Muchas no saben que pueden hacerlo, ni cuánto tiempo tienen, ni si vale la pena intentarlo. Otras chocan con un límite que ninguna apelación puede arreglar, como un medicamento que el plan excluye o una factura de hospital que no pueden pagar, y nadie les dice qué hacer después.',
+    about_why_p2: 'Las respuestas ya existen. Los estados publican los resultados de miles de apelaciones, pero no de una forma que alguien que enfrenta una negación pueda usar fácilmente. Recourse convierte esas decisiones públicas en tu plazo, tus probabilidades y un primer borrador de tu carta de apelación.',
+    about_data_h2: 'De dónde vienen los datos',
+    about_data_p1: 'Las probabilidades salen de más de 103,000 decisiones reales de revisión médica independiente, de 2001 a 2026, publicadas por dos estados:',
+    about_src_ca: 'Publicado en el portal de datos abiertos del estado.',
+    about_src_ny: 'Una búsqueda pública de decisiones de apelaciones externas.',
+    about_data_p2: 'Los plazos para presentar vienen de las reglas federales de reclamaciones y de las reglas de cada estado:',
+    about_rule_erisa: 'La regla para planes de empleadores.',
+    about_rule_aca: 'La regla para planes de la ACA.',
+    about_data_p3: 'Los datos de California son de uso gratuito para fines no comerciales, y Recourse es gratuito y no comercial. Los tratamientos se agrupan en categorías para poder contar casos parecidos juntos, y los extractos que ves están acortados pero no reescritos. Recourse no está afiliado a California, a Nueva York ni a ninguna de las dos agencias, y no cuenta con su respaldo.',
+    about_does_h2: 'Qué hace',
+    about_does_1: 'Estima tus probabilidades a partir de decisiones pasadas parecidas y muestra en cuántos casos se basa la estimación.',
+    about_does_2: 'Calcula tu plazo para presentar según tu estado y tipo de plan. Los plazos son estimaciones, y la fecha que cuenta es la de tu carta de negación.',
+    about_does_3: 'Enumera la evidencia que ha importado en casos parecidos, para que sepas qué pedirle a tu médico.',
+    about_does_4: 'Redacta una carta de apelación a partir de una plantilla fija, con extractos reales de casos revocados.',
+    about_does_5: 'Guarda tu progreso y tus plazos en tu propio dispositivo.',
+    about_does_6: 'Lee una foto o un PDF de tu carta de negación para llenar el formulario. Las fotos se leen en tu dispositivo y nunca se suben. Todavía está en fase beta.',
+    about_doesnt_h2: 'Qué no hace',
+    about_doesnt_1: 'No es asesoría legal ni médica, y no puede prometer un resultado.',
+    about_doesnt_2: 'No usa IA para escribir nada. Las probabilidades salen de un modelo estadístico estándar, y la carta es una plantilla con citas reales. Una IA puede inventar una cita, y tú la enviarías a tu aseguradora con tu propio nombre.',
+    about_doesnt_3: 'Solo aprende de decisiones de California y Nueva York. Otros estados tienen sus propias reglas y revisores, así que toma las probabilidades de otros estados como una guía aproximada.',
+    about_doesnt_4: 'No guarda lo que escribes en Verificar ni en Preparar. Lo único que se guarda son las dos funciones opcionales que se describen en Privacidad, dentro de Configuración: los recordatorios de plazos y los reportes de la Comunidad.',
+    about_doesnt_5: 'La versión en español es un primer borrador y todavía no la ha revisado un traductor profesional.',
+    about_privacy_h2: 'Conteo de usuarios',
+    about_privacy_p: 'Recourse cuenta cuántas personas lo usan y a qué pantallas llegan, con TelemetryDeck. No usa cookies, nunca guarda direcciones IP y nunca recibe nada de lo que escribes. Hay un interruptor para desactivarlo en Privacidad, dentro de Configuración.',
+    about_contact_h2: 'Contacto',
+    about_contact_p: 'Las preguntas, correcciones y comentarios son bienvenidos.',
+    about_contact_p2: 'Si trabajas con personas que enfrentan negaciones o facturas que no pueden pagar, nos gustaría saber especialmente qué falta.',
+    about_back: 'Volver a Verificar una negación',
     settings_appearance_h3: 'Apariencia',
     settings_appearance_hint: 'Por defecto, coincide con la configuración de tu teléfono o navegador.',
     settings_theme_system: 'Sistema', settings_theme_light: 'Claro', settings_theme_dark: 'Oscuro',
@@ -2953,71 +3289,71 @@ const I18N = {
     settings_advocate_hint: '¿Ayudas a más de una persona? Activa esto para tener una lista de casos ordenada por urgencia, con estadísticas de todos a quienes ayudas.',
     settings_advocate_checkbox: 'Estoy ayudando a varias personas con sus apelaciones',
     explore_h1: 'Explora los datos',
-    explore_subhead: 'Las 103,606 decisiones publicadas en las que se basa esta herramienta -- ningún competidor te deja ver los datos subyacentes.',
+    explore_subhead: 'Las 103,606 decisiones publicadas en las que se basa esta herramienta. Ningún competidor te deja ver los datos subyacentes.',
     explore_chart_category: 'Tasa de revocación por tipo de atención',
     explore_sort_common: 'Más comunes', explore_sort_highest: 'Mayores probabilidades',
     explore_chart_trend: 'La tendencia, 2001–2026',
     explore_chart_coverage: 'Tasa de revocación por tipo de cobertura',
     explore_chart_castate: 'California vs. Nueva York',
     explore_map_h2: 'Tu plazo y proceso, las 56 jurisdicciones',
-    explore_map_intro: 'El sombreado verde es una tasa de revocación real (solo California y Nueva York -- en los demás lugares, todavía no existen datos de resultados). Cada estado tiene datos reales de plazos abajo. Los estados afectados por la interrupción del servicio federal están marcados en rojo.',
+    explore_map_intro: 'El sombreado verde es una tasa de revocación real (solo California y Nueva York. En los demás lugares, todavía no existen datos de resultados). Cada estado tiene datos reales de plazos abajo. Los estados afectados por la interrupción del servicio federal están marcados en rojo.',
     explore_map_legend_good: 'Datos de revocación (CA/NY)',
     explore_map_legend_outage: 'Interrupción federal',
     explore_map_legend_neutral: 'Sin datos de resultados',
     explore_map_table_toggle: 'Ver esto como tabla',
-    explore_map_territories_note: 'Puerto Rico, Guam, Samoa Americana, las Islas Marianas del Norte y las Islas Vírgenes de EE. UU. no tienen un lugar estándar en esta proyección del mapa -- búscalos en la tabla de arriba.',
-    explore_insurer_note: 'Todos los demás nombres de aseguradoras en este conjunto de datos, y cada organización revisora, siguen siendo una fusión no verificada o una comparación no controlada -- ninguna se muestra hasta que se verifique.',
+    explore_map_territories_note: 'Puerto Rico, Guam, Samoa Americana, las Islas Marianas del Norte y las Islas Vírgenes de EE. UU. no tienen un lugar estándar en esta proyección del mapa. Búscalos en la tabla de arriba.',
+    explore_insurer_note: 'Todos los demás nombres de aseguradoras en este conjunto de datos, y cada organización revisora, siguen siendo una fusión no verificada o una comparación no controlada. Ninguna se muestra hasta que se verifique.',
     explore_rights_h2: 'Conoce tus derechos',
-    explore_rights_subhead: 'Útil incluso si nunca haces una evaluación -- los mismos datos que usa Verificar una negación, presentados por separado.',
+    explore_rights_subhead: 'Útil incluso si nunca haces una evaluación. Los mismos datos que usa Verificar una negación, presentados por separado.',
     explore_ladder_h3: 'La escalera de tres pasos',
-    explore_ladder_intro: 'Toda negación sigue el mismo camino de escalamiento. La mayoría de las personas se rinden en el paso cero -- esa es la razón principal por la que las negaciones se mantienen.',
+    explore_ladder_intro: 'Toda negación sigue el mismo camino de escalamiento. La mayoría de las personas se rinden en el paso cero. Esa es la razón principal por la que las negaciones se mantienen.',
     explore_ladder1_b: 'La negación.',
     explore_ladder1_rest: 'Tu plan niega, retrasa o modifica un servicio solicitado. Motivos comunes citados: no es médicamente necesario, experimental o en investigación, fuera de la red, o no cubierto.',
     explore_ladder2_b: 'Queja interna, con la aseguradora.',
-    explore_ladder2_rest: 'Presentas una queja ante tu propio plan. Este paso suele ser obligatorio antes de poder escalar -- pero no siempre: muchos estados te permiten pasar directamente a la revisión externa en negaciones experimentales/en investigación o en casos genuinamente urgentes.',
-    explore_ladder3_b: 'Revisión externa -- independiente y vinculante.',
+    explore_ladder2_rest: 'Presentas una queja ante tu propio plan. Este paso suele ser obligatorio antes de poder escalar. Pero no siempre: muchos estados te permiten pasar directamente a la revisión externa en negaciones experimentales/en investigación o en casos genuinamente urgentes.',
+    explore_ladder3_b: 'Revisión externa, independiente y vinculante.',
     explore_ladder3_rest: 'Si el plan vuelve a decir que no, un revisor externo decide, y si falla a tu favor, el plan está legalmente obligado a cubrirlo y no puede apelar esa decisión. Este es el paso alrededor del cual está construido Recourse.',
     explore_appealable_h3: 'Qué se puede apelar y qué no',
     explore_appealable1_b: 'Apelable por revisión externa:',
-    explore_appealable1_rest: '"no es médicamente necesario", "experimental o en investigación" y negaciones de "nivel de atención más bajo" -- son decisiones de criterio clínico, exactamente lo que un revisor externo tiene autoridad para revocar.',
+    explore_appealable1_rest: '"no es médicamente necesario", "experimental o en investigación" y negaciones de "nivel de atención más bajo". Son decisiones de criterio clínico, exactamente lo que un revisor externo tiene autoridad para revocar.',
     explore_appealable2_b: 'No es un caso de revisión externa:',
     explore_appealable2_rest: 'errores de facturación o codificación (llama al departamento de facturación del proveedor, no a la aseguradora), que te hayan dado información incorrecta (presenta una queja y una denuncia ante el regulador en su lugar), y exclusiones directas del plan (un revisor no puede añadir cobertura que tu documento de plan excluye).',
     explore_appealable3_b: 'Tiene su propio proceso federal:',
     explore_appealable3_rest: 'las facturas fuera de la red y las facturas sorpresa pasan por la No Surprises Act, no por la revisión médica.',
     explore_appealable_hint: 'La pestaña Verificar de Recourse aplica esta misma lógica de enrutamiento a tu negación real y te dice en cuál de estos casos estás.',
     explore_erisa_h3: 'Tus derechos bajo ERISA',
-    explore_erisa_intro: 'Si tu cobertura es a través de un plan de empleador autofinanciado (aproximadamente dos tercios de las personas con cobertura de un empleador), el regulador de tu estado no lo supervisa -- pero aun así tienes derechos federales vinculantes de apelación, y tienes derecho a exigirle por escrito tres cosas a tu plan:',
+    explore_erisa_intro: 'Si tu cobertura es a través de un plan de empleador autofinanciado (aproximadamente dos tercios de las personas con cobertura de un empleador), el regulador de tu estado no lo supervisa. Pero aun así tienes derechos federales vinculantes de apelación, y tienes derecho a exigirle por escrito tres cosas a tu plan:',
     explore_erisa_li1: 'El razonamiento clínico específico de la negación, aplicado a tus circunstancias médicas reales.',
     explore_erisa_li2: 'Una copia de la regla interna, guía o criterio clínico en que se basó el plan.',
     explore_erisa_li3: 'Una descripción exacta de qué información adicional lograría que se apruebe la reclamación.',
     explore_erisa_hint: 'Si el plan no proporciona esto, esa omisión es en sí misma motivo para revocar la negación en la apelación.',
     explore_deadlines_h3: 'Plazos de presentación por estado',
-    explore_deadlines_hint: 'Solo California y Nueva York están verificados individualmente. En todos los demás lugares se usa el mínimo federal conservador de cuatro meses -- la fecha de tu propia carta de negación siempre tiene la autoridad final.',
-    explore_ferp_important: 'Importante -- vigente desde julio de 2026',
+    explore_deadlines_hint: 'Solo California y Nueva York están verificados individualmente. En todos los demás lugares se usa el mínimo federal conservador de cuatro meses. La fecha de tu propia carta de negación siempre tiene la autoridad final.',
+    explore_ferp_important: 'Importante. Vigente desde julio de 2026',
     explore_medicaid_h3: 'Si tienes Medicaid',
-    explore_medicaid_p: 'La ley federal prohíbe a los proveedores facturarle a un beneficiario de Medicaid por servicios cubiertos, incluso cuando un plan niega la reclamación -- esto normalmente se resuelve entre el hospital y el plan sin tu intervención. Si se negó la atención de aquí en adelante, no solo se disputó una reclamación pasada, eso sí es apelable.',
+    explore_medicaid_p: 'La ley federal prohíbe a los proveedores facturarle a un beneficiario de Medicaid por servicios cubiertos, incluso cuando un plan niega la reclamación. Esto normalmente se resuelve entre el hospital y el plan sin tu intervención. Si se negó la atención de aquí en adelante, no solo se disputó una reclamación pasada, eso sí es apelable.',
     explore_check_own_denial: 'Verifica tu propia negación →',
     findhelp_h1: 'Buscar ayuda',
-    findhelp_subhead: 'Contactos reales, no solo información -- el regulador de tu estado y asesoría gratuita, apeles o no en este momento.',
-    findhelp_map_note: 'Los mapas cargan desde OpenStreetMap, la única parte de Recourse que contacta a otro servidor -- nada sobre tu caso se envía con eso. El selector de abajo muestra la misma información si prefieres no usar el mapa.',
+    findhelp_subhead: 'Encuentra el regulador de tu estado, asesoría gratuita y formas de reducir una factura o el precio de un medicamento, apeles o no en este momento.',
+    findhelp_map_note: 'El mapa carga sus mosaicos desde OpenStreetMap. Nada sobre tu caso se envía con esa solicitud. El selector de abajo muestra la misma información si prefieres no usar el mapa.',
     findhelp_detect_btn: 'Detectar mi estado automáticamente',
     findhelp_state_label: 'O elige tu estado',
     findhelp_national_h2: 'Disponible siempre, en todos los estados',
     community_h1: 'Comunidad',
-    community_subhead: 'Qué pasó después de la decisión de revisión -- autoinformado, anónimo, estructurado. Ninguna otra comunidad de pacientes hace esto.',
+    community_subhead: 'Qué pasó después de la decisión de revisión, autoinformado, anónimo, estructurado. Ninguna otra comunidad de pacientes hace esto.',
     community_guidelines_read: 'Lee nuestras normas de la comunidad',
     community_new_btn: 'Reporta tu resultado',
     community_plan_notsure: 'No estoy seguro/a / prefiero no decir',
     community_state_label: 'Estado',
     community_outcome_label: '¿Qué pasó?',
-    community_outcome_won: 'Ganado -- negación revocada',
-    community_outcome_lost: 'Perdido -- negación confirmada',
+    community_outcome_won: 'Ganado, negación revocada',
+    community_outcome_lost: 'Perdido, negación confirmada',
     community_outcome_waiting: 'Todavía esperando',
     community_days_label: '¿Cuántos días tomó, desde el inicio hasta la decisión?',
     community_sections_label: '¿Qué partes del Creador de Apelaciones usaste realmente?',
     community_freetext_label: '¿Qué le dirías a alguien en tu situación?',
     community_freetext_optional: '(opcional, hasta 500 caracteres)',
-    community_freetext_hint: 'Una persona lo revisa antes de mostrarlo a alguien más -- no incluyas tu nombre, el nombre de tu proveedor, ni ningún otro dato que te identifique.',
+    community_freetext_hint: 'Una persona lo revisa antes de mostrarlo a alguien más, no incluyas tu nombre, el nombre de tu proveedor, ni ningún otro dato que te identifique.',
     community_agegate: 'Tengo 13 años de edad o más',
     community_submit: 'Enviar reporte',
     community_agree_prefix: 'Al publicar, aceptas nuestras',
@@ -3029,7 +3365,7 @@ const I18N = {
     caseload_subhead: 'Todas las personas a quienes ayudas, ordenadas por urgencia. Guardado solo en este dispositivo.',
     caseload_sort_h2: 'Ordenar por', caseload_sort_urgency: 'Urgencia', caseload_sort_client: 'Cliente',
     caseload_footer_prefix: '¿Terminaste de ayudar a otras personas por ahora? Desactivar esto en',
-    caseload_footer_suffix: 'solo oculta esta vista -- no elimina tu lista de casos.',
+    caseload_footer_suffix: 'solo oculta esta vista, no elimina tu lista de casos.',
     result_check_different: 'Verificar otra negación',
     result_important: 'Importante',
     result_next_steps: 'Qué hacer a continuación',
@@ -3038,7 +3374,7 @@ const I18N = {
     result_deadline_h3: 'Plazo',
     result_past_due: 'Vencido',
     result_est_deadline: 'Plazo estimado',
-    result_call_regulator_today: 'Llama a tu regulador hoy mismo -- existen excepciones.',
+    result_call_regulator_today: 'Llama a tu regulador hoy mismo, existen excepciones.',
     result_days: 'días',
     result_est_filing_date: 'Fecha estimada de presentación',
     result_client_label: 'Etiqueta del cliente (solo para tu referencia)',
@@ -3067,13 +3403,13 @@ const I18N = {
     cat_caption: (label, ratePct, n) => `${label} tiene la tasa de revocación más alta mostrada aquí, con ${ratePct} entre ${n} casos.`,
     year_caption: (firstRate, firstYear, lastRate, lastYear, firstN, lastN) =>
       `La tasa de revocación subió de ${firstRate} en ${firstYear} a ${lastRate} en ${lastYear} `
-      + `(CA y NY combinados). Los primeros años tienen muchos menos casos y son más ruidosos -- ${firstYear} tiene solo `
+      + `(CA y NY combinados). Los primeros años tienen muchos menos casos y son más ruidosos. ${firstYear} tiene solo `
       + `${firstN} decisiones, frente a ${lastN} en ${lastYear}.`,
-    coverage_caption: (key, ratePct, n) => `${key} se revoca con más frecuencia, con ${ratePct} entre ${n} casos -- `
-      + `aquí es donde está en juego lo más humano, y a menudo donde quien lucha es un cuidador familiar sin remuneración.`,
+    coverage_caption: (key, ratePct, n) => `${key} se revoca con más frecuencia, con ${ratePct} entre ${n} casos. `
+      + `Aquí es donde está en juego lo más humano, y a menudo donde quien lucha es un cuidador familiar sin remuneración.`,
     state_name_ny: 'Nueva York',
     state_caption: (nameA, nameB) => `${nameA} y ${nameB} `
-      + `tienen programas de revisión independiente separados -- esto compara sus tasas de revocación una junto a la otra, `
+      + `tienen programas de revisión independiente separados. Esto compara sus tasas de revocación una junto a la otra, `
       + `no un número nacional único.`,
   },
 };
@@ -3167,7 +3503,7 @@ let urgentAnswer = null; // 'yes' | 'no' | null
 // 'caseload' is a real view (Feature 5) but deliberately has no matching
 // .tab/.bottomnav entry -- it's reached via the advocate banner link or
 // Settings, not a permanent nav item every patient would see.
-const VIEWS = ['check', 'build', 'explore', 'community', 'findhelp', 'caseload'];
+const VIEWS = ['check', 'build', 'explore', 'community', 'findhelp', 'caseload', 'about'];
 
 function currentView(){
   const h = location.hash.replace('#', '');
@@ -3183,8 +3519,20 @@ function showView(name){
   window.scrollTo(0, 0);
   if(name === 'findhelp' && typeof initFindHelpMap === 'function') initFindHelpMap();
   if(name === 'caseload' && typeof renderCaseloadView === 'function') renderCaseloadView();
+  if(name === 'about') wireAboutEmail();
+  track('TabViewed', name);
   const heading = $('#view-' + name + ' .view-h1');
   if(heading) heading.focus({preventScroll: true});
+}
+
+// The address is assembled here, not written into the page, so it isn't sitting in plain markup for scrapers.
+function wireAboutEmail(){
+  const a = $('#about-email');
+  if(!a || a.dataset.wired || !a.dataset.user) return;
+  const addr = a.dataset.user + '@' + a.dataset.domain;
+  a.href = 'mailto:' + addr;
+  a.textContent = addr;
+  a.dataset.wired = '1';
 }
 
 window.addEventListener('hashchange', ()=> showView(currentView()));
@@ -3205,6 +3553,7 @@ function closeSettings(){
 }
 $('#settings-btn').addEventListener('click', openSettings);
 $('#settings-close').addEventListener('click', closeSettings);
+$('#settings-about-link').addEventListener('click', closeSettings);
 $('#settings-backdrop').addEventListener('click', closeSettings);
 document.addEventListener('keydown', ev=>{
   if(ev.key === 'Escape' && !$('#settings-panel').classList.contains('hidden')) closeSettings();
@@ -3245,7 +3594,7 @@ $('#advocate-mode-toggle')?.addEventListener('change', ev => {
 });
 if($('#advocate-mode-toggle')) $('#advocate-mode-toggle').checked = ADVOCATE_MODE;
 
-// -- Appearance: Light / Dark / System (2026-08-22, Kiaan's explicit
+// -- Appearance: Light / Dark / System (2026-08-22, the product owner's explicit
 // approval). Revised 2026-09-02: 'system' no longer defers to
 // prefers-color-scheme -- it renders identically to 'light' now, since
 // that's what "always open in light mode" requires (see the head script's
@@ -3309,7 +3658,7 @@ if($('#colorblind-toggle'))
 // there's an unavoidable brief flash of English on load before this runs
 // and swaps [data-i18n] text; that's an accepted v1 tradeoff, not a bug.
 const LANG_KEY = 'recourse_lang';
-// 2026-08-30, real bug Kiaan found live: switching language only ever
+// 2026-08-30, real bug the product owner found live: switching language only ever
 // updated [data-i18n] elements (applyI18n()). Everything rendered by JS
 // as a one-time template string -- the Build tab's whole content, the
 // category/state/subtype dropdown OPTIONS, the Explore chart captions,
@@ -3367,6 +3716,12 @@ async function refreshDynamicContentForLanguage(){
     }catch(e){ /* Build tab just keeps its previous-language content this round */ }
   }
 
+  // "What you can do instead" is built as a JS template (results screen and
+  // Find Help), so a language switch has to redraw it -- same reason as the
+  // surfaces around it.
+  if(lastAlternatives && $('#alt-results')) $('#alt-results').innerHTML = altResultsHTML(lastAlternatives);
+  if(typeof renderFindHelpAlternatives === 'function') renderFindHelpAlternatives();
+
   if(typeof renderSavedCases === 'function') renderSavedCases();
   if(typeof renderCaseloadView === 'function' && $('#view-caseload') && !$('#view-caseload').classList.contains('hidden'))
     renderCaseloadView();
@@ -3423,7 +3778,19 @@ if($('#ddate')) $('#ddate').max = new Date().toISOString().slice(0, 10);
 
 // Show the right view immediately -- don't wait on the /api/meta round trip.
 showView(currentView());
+track('AppOpened');
 applyAdvocateModeUI();
+
+(function(){
+  const toggle = $('#analytics-toggle');
+  if(!toggle) return;
+  toggle.checked = analyticsWanted();
+  if(analyticsBrowserOptedOut()){
+    toggle.disabled = true;
+    $('#analytics-dnt-note')?.classList.remove('hidden');
+  }
+  toggle.addEventListener('change', () => setAnalyticsOn(toggle.checked));
+})();
 applyI18n();
 
 async function boot(){
@@ -3486,6 +3853,7 @@ async function boot(){
     try{
       FIND_HELP = await fetchJSON('/api/find-help');
       renderNationalHelp();
+      renderFindHelpAlternatives();
       initFindHelpMap();
     }catch(e){ /* Find Help degrades to "couldn't load" on that tab only, and to
                   the existing dropdown-only flow if just the map init fails */ }
@@ -3598,7 +3966,7 @@ function renderVerifiedInsurer(){
   if(!v){ host.classList.add('hidden'); host.innerHTML = ''; return; }
   host.classList.remove('hidden');
   host.innerHTML = `<p style="margin:0"><b>${esc(v.name)}</b> is the one insurer
-    name in this corpus we could independently verify -- a single confirmed
+    name in this corpus we could independently verify. A single confirmed
     legal entity (a New York Medicaid managed-care plan), not a merge of
     separate companies.</p>
     <p style="margin:8px 0 0"><b>${pct(v.rate)}</b> of ${v.n.toLocaleString()}
@@ -3798,7 +4166,150 @@ function initFindHelpMap(){
   });
 }
 
+// -- What you can do instead (recourse_resources.py) ---------------------------
+// One renderer for two places: the results screen (the server picks the groups
+// for this case) and the Find Help tab (every group, with the per-state links
+// already in FIND_HELP so choosing a state never makes another request). Every
+// word comes from tr('alt_...'); the one thing that isn't translated is a
+// resource's own name, since that's a proper noun.
+
+const ALT_KIND_KEYS = {government: 'alt_kind_government', nonprofit: 'alt_kind_nonprofit',
+  industry: 'alt_kind_industry', company: 'alt_kind_company', directory: 'alt_kind_directory'};
+let altZipSeq = 0;
+
+// State-aware resources take their link from the server's per-state table.
+// null means there's nothing honest to show: Dollar For has no sheet for DC or
+// a territory, and with no state chosen there's no state sheet to link to.
+function altResolve(r, stateLinks){
+  if(!r.state_aware) return r;
+  if(r.id === 'dollarfor_state'){
+    const u = stateLinks && stateLinks.dollarfor_state;
+    return u ? {...r, url: u} : null;
+  }
+  if(r.id === 'medicare_spap'){
+    const s = stateLinks && stateLinks.medicare_spap;
+    return {...r, url: s ? s.url : r.url, listed: s ? s.listed : null};
+  }
+  return r;
+}
+
+// Only https links are ever rendered, and always in a new tab with noopener.
+function altLink(url, label){
+  if(!/^https:\/\//.test(url || '')) return '';
+  return `<a class="alt-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}<span class="alt-sr"> ${esc(tr('alt_new_tab'))}</span></a>`;
+}
+
+function altCardHTML(r, stateName){
+  const id = r.id;
+  const kind = ALT_KIND_KEYS[r.kind]
+    ? `<span class="tag alt-kind">${esc(tr(ALT_KIND_KEYS[r.kind]))}</span>` : '';
+  let cta = tr('alt_r_' + id + '_cta');
+  if(typeof cta === 'function') cta = cta(stateName || ''); // the state-sheet link's label names the state
+  let note = tr('alt_r_' + id + '_note') || '';
+  if(id === 'medicare_spap'){
+    if(r.listed === true){
+      cta = tr('alt_r_medicare_spap_cta_state')(stateName);
+      note = tr('alt_r_medicare_spap_listed')(stateName);
+    } else if(r.listed === false){
+      note = tr('alt_r_medicare_spap_none')(stateName);
+    } else {
+      note = tr('alt_r_medicare_spap_pick');
+    }
+  }
+  if(id === 'state_medicaid_agency' && stateName) note = tr('alt_r_state_medicaid_agency_state')(stateName);
+  let body;
+  if(r.zip_url_template){
+    // HRSA's finder takes a ZIP code in its link (tested) and nothing else --
+    // no state or city -- so the state we know shapes the wording, and the ZIP
+    // is the one thing the person has to type.
+    const n = ++altZipSeq;
+    body = `${stateName ? `<p class="alt-note">${esc(tr('alt_zip_state_hint')(stateName))}</p>` : ''}
+      <form class="alt-zip" data-template="${esc(r.zip_url_template)}" novalidate>
+        <div class="alt-zip-field"><label for="alt-zip-${n}">${esc(tr('alt_zip_label'))}</label>
+          <input id="alt-zip-${n}" type="text" inputmode="numeric" autocomplete="postal-code"
+            maxlength="5" pattern="[0-9]{5}" aria-describedby="alt-zip-note-${n}"></div>
+        <button type="submit">${esc(tr('alt_r_hrsa_finder_cta'))}<span class="alt-sr"> ${esc(tr('alt_new_tab'))}</span></button>
+      </form>
+      <p class="alt-zip-err hidden" role="alert"></p>
+      <p class="alt-note" id="alt-zip-note-${n}">${esc(tr('alt_zip_privacy'))}</p>
+      ${altLink(r.url, tr('alt_r_hrsa_finder_open'))}`;
+  } else {
+    body = altLink(r.url, cta);
+  }
+  return `<div class="case alt-res" data-res="${esc(id)}">
+    <div class="case-head">${kind}</div>
+    <p class="alt-name"><b>${esc(r.name)}</b></p>
+    <p class="alt-what">${esc(tr('alt_r_' + id + '_what'))}</p>
+    ${note && !r.zip_url_template ? `<p class="alt-note">${esc(note)}</p>` : ''}${body}</div>`;
+}
+
+function renderAltGroups(groups, stateLinks, stateName, headingTag){
+  return groups.map(g => {
+    const cards = g.resources.map(r => altResolve(r, stateLinks)).filter(Boolean)
+      .map(r => altCardHTML(r, stateName)).join('');
+    return `<div class="alt-group" data-group="${esc(g.id)}">
+      <${headingTag} class="alt-group-title">${esc(tr('alt_g_' + g.id + '_title'))}</${headingTag}>
+      <p class="alt-intro">${esc(tr('alt_g_' + g.id + '_intro'))}</p>${cards}</div>`;
+  }).join('');
+}
+
+function altDate(iso){
+  const [y, m, d] = String(iso || '').split('-').map(Number);
+  if(!y || !m || !d) return '';
+  // The date follows the language of the sentence around it, and that sentence
+  // is English until its Spanish is written -- so no half-Spanish "on 20 de
+  // septiembre" line while alt_checked has no es string.
+  const spanishReady = currentLang === 'es' && I18N.es.alt_checked !== undefined;
+  return new Date(y, m - 1, d).toLocaleDateString(spanishReady ? 'es-US' : 'en-US',
+    {year: 'numeric', month: 'long', day: 'numeric'});
+}
+
+function altResultsHTML(a){
+  return `<hr class="rule"><h3>${esc(tr('alt_h3'))}</h3>
+    <p class="alt-intro">${esc(tr('alt_lead_results'))}</p>`
+    + renderAltGroups(a.groups, a.state_links, a.state_name || '', 'h4')
+    + `<p class="alt-checked">${esc(tr('alt_checked')(altDate(a.verified_on)))}</p>`;
+}
+
+function renderFindHelpAlternatives(code = $('#fh-state').value){
+  const el = $('#fh-alternatives');
+  if(!el || !FIND_HELP || !FIND_HELP.alternatives) return;
+  const A = FIND_HELP.alternatives;
+  const stateLinks = (code && A.state_links_by_state && A.state_links_by_state[code]) || null;
+  const stateName = code ? ((META.states || []).find(s => s.code === code)?.name || '') : '';
+  el.innerHTML = renderAltGroups(A.groups, stateLinks, stateName, 'h3')
+    + `<p class="alt-checked">${esc(tr('alt_checked')(altDate(A.verified_on)))}</p>`;
+}
+
+// One delegated handler for every "Find a health center" ZIP form (the results
+// screen and Find Help can both have one on the page at once). The ZIP is only
+// ever used to build the link that opens HRSA's own site: it isn't stored, isn't
+// sent to Recourse's server, and isn't part of any analytics signal.
+document.addEventListener('submit', ev => {
+  const form = ev.target.closest && ev.target.closest('form.alt-zip');
+  if(!form) return;
+  ev.preventDefault();
+  const input = form.querySelector('input');
+  const err = form.parentElement.querySelector('.alt-zip-err');
+  const zip = input.value.trim();
+  if(!/^\d{5}$/.test(zip)){
+    err.textContent = tr('alt_zip_invalid');
+    err.classList.remove('hidden');
+    input.focus();
+    return;
+  }
+  err.classList.add('hidden');
+  const url = form.dataset.template.replace('{zip}', zip);
+  if(!/^https:\/\/findahealthcenter\.hrsa\.gov\//.test(url)) return;
+  // A real link click (not a scripted popup) so it's treated as the user's own
+  // action and opens in a new tab without being blocked.
+  const a = document.createElement('a');
+  a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+  document.body.appendChild(a); a.click(); a.remove();
+});
+
 function showStateHelp(code){
+  renderFindHelpAlternatives(code);
   if(!FIND_HELP || !code){ $('#fh-result').innerHTML = ''; return; }
   const c = FIND_HELP.contacts[code];
   let html = renderContact(c);
@@ -3822,7 +4333,7 @@ function nearestState(lat, lng){
 
 $('#detect-state-btn').addEventListener('click', () => {
   if(!('geolocation' in navigator)){
-    $('#detect-status').textContent = "Your browser doesn't support automatic detection -- pick your state below.";
+    $('#detect-status').textContent = "Your browser doesn't support automatic detection, pick your state below.";
     return;
   }
   // Geolocation is a browser-enforced "secure context" feature: it silently
@@ -3837,7 +4348,7 @@ $('#detect-state-btn').addEventListener('click', () => {
     && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1';
   if(insecureOrigin){
     $('#detect-status').textContent = "Automatic detection needs a secure (https) "
-      + "connection, which this test address doesn't have -- it'll work once the "
+      + "connection, which this test address doesn't have. It'll work once the "
       + "site is live. For now, just pick your state below.";
     return;
   }
@@ -3845,7 +4356,7 @@ $('#detect-state-btn').addEventListener('click', () => {
   navigator.geolocation.getCurrentPosition(
     pos => {
       const code = nearestState(pos.coords.latitude, pos.coords.longitude);
-      if(!code){ $('#detect-status').textContent = "Couldn't match that to a state -- pick yours below."; return; }
+      if(!code){ $('#detect-status').textContent = "Couldn't match that to a state, pick yours below."; return; }
       const name = (META.states||[]).find(s => s.code === code)?.name || code;
       $('#fh-state').value = code;
       showStateHelp(code);
@@ -3903,7 +4414,7 @@ $('#letter').addEventListener('input', ()=>{
       const json = await fetchJSON('/api/read-letter', {method:'POST', body: fd});
       applySuggestion(json.suggested_denial_language, json.suggested_denial_language
         ? 'We pre-selected a reason below based on this. Double check it looks right.'
-        : "Couldn't tell the reason automatically -- please choose it below.",
+        : "Couldn't tell the reason automatically, please choose it below.",
         json.suggested_treatment_category);
       extractedReasonCandidates = json.extracted_reasons || [];
       refreshReasonDraftIfOpen();
@@ -3919,8 +4430,8 @@ async function handlePdfUpload(f){
     const json = await fetchJSON('/api/read-letter', {method:'POST', body: fd});
     $('#letter').value = json.text;
     applySuggestion(json.suggested_denial_language, json.suggested_denial_language
-      ? 'Got it -- we pre-selected a reason below. Double check it looks right.'
-      : "Got the text, but couldn't tell the reason automatically -- please choose it below.",
+      ? 'Got it. We pre-selected a reason below. Double check it looks right.'
+      : "Got the text, but couldn't tell the reason automatically, please choose it below.",
       json.suggested_treatment_category);
     extractedReasonCandidates = json.extracted_reasons || [];
     refreshReasonDraftIfOpen();
@@ -4007,7 +4518,7 @@ function ocrProgressLabel(m){
 // silently break offline once installed as a PWA.
 async function handleImageOCR(f){
   if(typeof Tesseract === 'undefined'){
-    $('#letter-status').textContent = "Photo reading isn't available right now -- try pasting the text instead.";
+    $('#letter-status').textContent = "Photo reading isn't available right now. Try pasting the text instead.";
     return;
   }
   $('#letter-status').textContent = 'Getting ready…';
@@ -4017,7 +4528,7 @@ async function handleImageOCR(f){
       if(label) $('#letter-status').textContent = label;
     });
     if(text.trim().length < 30){
-      $('#letter-status').textContent = "Couldn't read much from that photo -- try better lighting or a straighter angle, or paste the text instead.";
+      $('#letter-status').textContent = "Couldn't read much from that photo. Try better lighting or a straighter angle, or paste the text instead.";
       return;
     }
     $('#letter').value = text.slice(0, MAX_LETTER_CHARS);
@@ -4026,8 +4537,8 @@ async function handleImageOCR(f){
     // mirror the Build-tab scan handler already uses -- the photo's text
     // still never leaves the browser for this path either.
     applySuggestion(suggested, suggested
-      ? 'Got it -- read entirely on your device. We pre-selected a reason below; double check it looks right.'
-      : "Got the text, but couldn't tell the reason automatically -- please choose it below.",
+      ? 'Got it. Read entirely on your device. We pre-selected a reason below; double check it looks right.'
+      : "Got the text, but couldn't tell the reason automatically, please choose it below.",
       detectTreatmentCategoryClientSide(text));
     // P2-10: extracted entirely on-device, same as the OCR text itself --
     // this never becomes a network request, unlike the paste/PDF path's
@@ -4064,7 +4575,7 @@ async function handleBuildScan(f){
   try{
     if(f.type.startsWith('image/')){
       if(typeof Tesseract === 'undefined'){
-        statusEl.textContent = "Photo reading isn't available right now -- try the Check tab and paste the text instead.";
+        statusEl.textContent = "Photo reading isn't available right now. Try the Check tab and paste the text instead.";
         return;
       }
       text = await runOCR(f, m => {
@@ -4072,7 +4583,7 @@ async function handleBuildScan(f){
         if(label) statusEl.textContent = label;
       });
       if(text.trim().length < 30){
-        statusEl.textContent = "Couldn't read much from that photo -- try better lighting, or use the Check tab to paste the text instead.";
+        statusEl.textContent = "Couldn't read much from that photo. Try better lighting, or use the Check tab to paste the text instead.";
         return;
       }
       // P2-10: on-device only, same as Check's own photo path -- never sent
@@ -4137,8 +4648,7 @@ function showInstantEstimate(){
   host.classList.remove('hidden');
   host.innerHTML = `<p style="margin:0"><b>${pct(cat.rate)}</b> of ${cat.n.toLocaleString()}
     ${esc(cat.label.toLowerCase())} cases like this were historically overturned.</p>
-    <p class="hint" style="margin:6px 0 0">Based only on type of care so far --
-    answer more below to sharpen this into your actual odds and deadline.</p>`;
+    <p class="hint" style="margin:6px 0 0">Based only on type of care so far. Answer more below to sharpen this into your actual odds and deadline.</p>`;
 }
 
 function scrollToCheckForm(){
@@ -4174,8 +4684,11 @@ function resetCheckForm(){
 
 // -- submit -------------------------------------------------------------
 
+['input', 'change'].forEach(evt => $('#form').addEventListener(evt, () => track('CheckStarted'), {once: true}));
+
 $('#form').addEventListener('submit', async ev=>{
   ev.preventDefault();
+  track('CheckSubmitted');
   const internal = $('#internal').value;
   const body = {
     denial_language: $('#denial').value || null,
@@ -4214,6 +4727,7 @@ $('#form').addEventListener('submit', async ev=>{
     // undefined" instead of a real message, with the form already gone.
     $('#formwrap').classList.add('hidden');
     render(d);
+    track('ResultsShown');
     $('#out').insertAdjacentHTML('beforeend',
       `<p><button type="button" class="ghost" onclick="resetCheckForm()">Start over</button></p>`);
   }catch(e){
@@ -4272,6 +4786,18 @@ function render(d){
   if(t.next_steps && t.next_steps.length){
     out.push(`<hr class="rule"><h3>${esc(tr('result_next_steps'))}</h3>
       <ol class="steps">${t.next_steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`);
+  }
+
+  // The routes that don't end in an appeal used to end here, with "your
+  // denial isn't appealable" and nothing else. This is the real next step:
+  // which groups show depends on the route and the kind of care (see
+  // recourse_resources.groups_for()), so a drug denial never sees hospital
+  // charity care and a hospital bill never sees drug-company programs.
+  if(t.alternatives && t.alternatives.groups && t.alternatives.groups.length){
+    lastAlternatives = t.alternatives;
+    out.push(`<div id="alt-results">${altResultsHTML(t.alternatives)}</div>`);
+  } else {
+    lastAlternatives = null;
   }
 
   // Not every route ends in an appeal. When it doesn't, the real next step
@@ -4557,7 +5083,7 @@ function stageObligation(entry){
         + 'one, or this is urgent and you can go straight to external review).',
       deadline: addDaysISO(stageDate, 180),
       note: 'Federal floor: at least 180 days to file (ERISA, 29 CFR '
-        + '2560.503-1(h)(2)(i)). Your letter may allow more -- it never allows less.',
+        + '2560.503-1(h)(2)(i)). Your letter may allow more, it never allows less.',
     };
   }
   if(stage === 'internal_filed'){
@@ -4574,7 +5100,7 @@ function stageObligation(entry){
   if(stage === 'internal_decided'){
     return {
       text: 'If upheld, file for external review. Check already calculated '
-        + 'that filing deadline for you -- see your tracked deadline above.',
+        + 'that filing deadline for you. See your tracked deadline above.',
       deadline: null,
       note: null,
     };
@@ -4587,7 +5113,7 @@ function stageObligation(entry){
       deadline: urgent ? null : addDaysISO(stageDate, 45),
       deadlineHoursNote: urgent ? '72 hours from filing' : null,
       note: 'Federal external review floor (45 CFR 147.136(d)). Some '
-        + "states run a faster process -- the reviewer's acknowledgment "
+        + "states run a faster process. The reviewer's acknowledgment "
         + 'letter states the exact deadline that applies to you.',
     };
   }
@@ -4651,7 +5177,7 @@ function requestBlockHTML(entry){
     const days = daysLeftFor(r.sentDate) * -1; // days SINCE, not until
     const due = days >= REQUEST_FOLLOWUP_DAYS;
     return `<div class="request-row">
-      <span>${esc(requestTypeLabel(rt.key))} -- ${esc(tr('request_sent_on')(r.sentDate))}${due ? ` (${esc(tr('request_days_ago_followup')(days))})` : ''}</span>
+      <span>${esc(requestTypeLabel(rt.key))}, ${esc(tr('request_sent_on')(r.sentDate))}${due ? ` (${esc(tr('request_days_ago_followup')(days))})` : ''}</span>
     </div>`;
   }).join('');
   return `<div class="requests-block" style="margin-top:10px">
@@ -4696,7 +5222,7 @@ function stageBlockHTML(entry){
   if(ob){
     html += `<p class="hint">${esc(ob.text)}</p>`;
     if(ob.deadline){
-      html += `<p class="hint">${esc(tr('stage_expected_by'))} <b>${esc(ob.deadline)}</b>${overdue ? ' -- ' : ''}${
+      html += `<p class="hint">${esc(tr('stage_expected_by'))} <b>${esc(ob.deadline)}</b>${overdue ? ', ' : ''}${
         overdue ? `<b>${esc(tr('stage_overdue'))}</b>` : ''}.</p>`;
     }else if(ob.deadlineHoursNote){
       html += `<p class="hint">${esc(tr('stage_expected_within')(ob.deadlineHoursNote))}.</p>`;
@@ -4970,7 +5496,7 @@ function renderCaseloadView(){
 
   const list = $('#caseload-list');
   if(!list) return;
-  // Kiaan, live testing: "its unclear how caseload works and how it can be
+  // The product owner, live testing: "its unclear how caseload works and how it can be
   // used." Root cause: the only path that ever populates a caseload (the
   // "Add to caseload" button on a Check result) is itself hidden unless
   // Advocate mode is on (see applyAdvocateModeUI()) -- so anyone who lands
@@ -5319,14 +5845,14 @@ async function handleCaseFileImport(f){
     const envelope = JSON.parse(await f.text());
     if(envelope.app !== 'recourse' || envelope.kind !== CASE_FILE_KIND ||
        !envelope.data || !envelope.data.sections){
-      statusEl.textContent = "That doesn't look like a Recourse case file -- nothing was changed.";
+      statusEl.textContent = "That doesn't look like a Recourse case file, nothing was changed.";
       return;
     }
     localStorage.setItem(APPEAL_STORAGE_KEY, JSON.stringify(envelope.data));
     statusEl.textContent = '';
     restoreAppealProgress();
   }catch(e){
-    statusEl.textContent = "Couldn't read that file -- nothing was changed.";
+    statusEl.textContent = "Couldn't read that file, nothing was changed.";
   }
 }
 
@@ -5629,6 +6155,7 @@ function renderBuildTab(){
 function wireEvidenceChecklist(){
   document.querySelectorAll('.evidence-tri button').forEach(btn => {
     btn.addEventListener('click', () => {
+      track('BuildStarted');
       const sectionId = btn.dataset.section, i = Number(btn.dataset.i), val = btn.dataset.val;
       if(!evidenceState[sectionId]) evidenceState[sectionId] = {};
       evidenceState[sectionId][i] = val;
@@ -5691,6 +6218,7 @@ async function regenerateLetter(){
 }
 
 function copyLetter(){
+  track('LetterCopied');
   navigator.clipboard.writeText($('#ltr').textContent);
   event.target.textContent = tr('build_copied');
   setTimeout(()=>{event.target.textContent = tr('build_copy')}, 1800);
@@ -5731,6 +6259,7 @@ function printSection(sectionId){
 // user's own reference and was never meant to leave the app.
 function printFullPacket(){
   if(!currentLetter) return;
+  track('LetterPrinted');
   let area = $('#print-area');
   if(!area){
     area = document.createElement('div');
@@ -5738,7 +6267,7 @@ function printFullPacket(){
     document.body.appendChild(area);
   }
   const category = (lastCaseLabel && lastCaseLabel.category) || '';
-  area.innerHTML = `<h2>Appeal${category ? ' -- ' + esc(category) : ''}</h2>
+  area.innerHTML = `<h2>Appeal${category ? ', ' + esc(category) : ''}</h2>
     <pre style="white-space:pre-wrap;font:inherit">${esc(currentLetter)}</pre>`;
   window.print();
 }
@@ -5813,6 +6342,35 @@ def render_worked_example() -> str:
     </div>"""
 
 
+_ANALYTICS_ID_RE = re.compile(r"^[A-Za-z0-9-]{8,64}$")
+_EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
+
+
+def analytics_config() -> tuple[str, bool]:
+    """(app_id, test_mode) for TelemetryDeck. Empty app_id means analytics is
+    off entirely: no signals sent, and the privacy copy about them is hidden."""
+    app_id = os.environ.get("TELEMETRYDECK_APP_ID", "").strip()
+    if not _ANALYTICS_ID_RE.match(app_id):
+        return "", False
+    test = os.environ.get("TELEMETRYDECK_TEST_MODE", "").strip().lower() in ("1", "true", "yes")
+    return app_id, test
+
+
+def contact_email_parts() -> tuple[str, str]:
+    """The About page's contact address as (user, domain), so it can be
+    assembled in the browser instead of sitting in the markup for scrapers.
+
+    There is deliberately NO default address. Nobody's personal email is in
+    this code. With RECOURSE_CONTACT_EMAIL unset (or not a plain address) this
+    returns ("", "") and the whole Contact block on the About page is hidden,
+    the same way the analytics copy is hidden until analytics is configured."""
+    raw = os.environ.get("RECOURSE_CONTACT_EMAIL", "").strip()
+    if not _EMAIL_RE.match(raw):
+        return "", ""
+    user, domain = raw.rsplit("@", 1)
+    return user, domain
+
+
 def render_page() -> str:
     """PAGE with server-side content injected: the phrase-cue list (so the
     client-side OCR path can match denial reasons without ever sending the
@@ -5825,8 +6383,16 @@ def render_page() -> str:
     scaffold the translation layer now, produce actual Spanish strings
     last, after every other feature is built -- see the `tr()` wrapper in
     PAGE's <script> and I18N.en. There is deliberately no I18N.es yet."""
+    analytics_id, analytics_test = analytics_config()
+    contact_user, contact_domain = contact_email_parts()
     return (
-        PAGE.replace("__DENIAL_PHRASE_CUES_JSON__", json.dumps(DENIAL_PHRASE_CUES))
+        PAGE.replace("__ANALYTICS_APP_ID__", json.dumps(analytics_id))
+            .replace("__ANALYTICS_TEST_MODE__", "true" if analytics_test else "false")
+            .replace("__ANALYTICS_HIDDEN__", "" if analytics_id else "hidden")
+            .replace("__CONTACT_HIDDEN__", "" if contact_user else "hidden")
+            .replace("__CONTACT_USER__", contact_user)
+            .replace("__CONTACT_DOMAIN__", contact_domain)
+            .replace("__DENIAL_PHRASE_CUES_JSON__", json.dumps(DENIAL_PHRASE_CUES))
             .replace("__DENIAL_CATEGORY_CUES_JSON__", json.dumps(DENIAL_CATEGORY_CUES))
             .replace("__MAX_LETTER_CHARS__", str(MAX_LETTER_CHARS))
             .replace("__MAX_DESCRIPTION_CHARS__", str(MAX_DESCRIPTION_CHARS))

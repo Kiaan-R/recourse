@@ -5,7 +5,10 @@
 Recourse takes a person through four questions and tells them: whether their
 denial is actually appealable, how many days they have left, what their real
 odds are, what evidence has historically won cases like theirs, and hands them
-a draft appeal letter.
+a draft appeal letter. When the answer is that an appeal won't help, it points
+them to real help instead: drug-company assistance programs, hospital charity
+care, low-cost health centers, and, for Medicaid patients being billed, who to
+call.
 
 Built on **103,606 independent medical review decisions** published by the
 California Department of Managed Health Care and the New York Department of
@@ -35,7 +38,7 @@ documentation gaps.**
 
 ## What makes it different
 
-Three tools already generate AI appeal letters. Recourse does the two things
+Three tools already generate AI appeal letters. Recourse does three things
 none of them do.
 
 **1. Eligibility triage, before anything else.** Most people who think they
@@ -48,6 +51,13 @@ costs them months and the deadline they actually needed.
 **2. A calibrated probability, grounded in adjudicated outcomes.** Not a
 guess and not a vibe. When the model says 70%, roughly 70% of those cases were
 overturned.
+
+**3. A next step for every outcome, not just the appealable ones.** About half
+of triage results are not appeals, and each used to end there. Now a drug
+exclusion leads to patient assistance programs, a hospital or procedure
+exclusion to charity care and community health centers, and a Medicaid patient
+being billed to the agencies that can stop it. It only shows what's relevant to
+the situation, and it says plainly when something is a maybe, not a promise.
 
 ---
 
@@ -67,6 +77,12 @@ recourse_app.py        FastAPI server + the entire frontend in one file.
 
 state_data.py          Per-jurisdiction deadline rules and regulator contacts
                        for all 56 states/territories.
+
+recourse_resources.py  "What you can do instead": which help each non-appeal
+                       outcome gets, and every link behind it. Each one was
+                       loaded and read before it went in, with the date and
+                       what was confirmed recorded next to it, and the ones
+                       checked and rejected are listed too.
 
 community_store.py     Community outcome reports: structured intake, the
                        moderated free-text field, flag/auto-hide abuse
@@ -262,6 +278,13 @@ push reminders (a subscription address and a send time, nothing about the
 case itself), and Community outcome reports (self-disclosed and opt-in,
 never your name). Both documented in full, including exactly what's
 stored and why, in `HANDOFF.md`.
+
+**Anonymous usage counts** (which screens get reached, funnel steps, nothing
+typed, no health data) go to [TelemetryDeck](https://telemetrydeck.com) only
+when `TELEMETRYDECK_APP_ID` is set, and are off entirely otherwise. Cookieless,
+no IP addresses stored, a random on-device ID sent only as a hash, an off
+switch in Settings, Do Not Track honored. A test pins exactly which signal
+names and fields can ever be sent. Details in `ROADMAP.md` (P3-11).
 
 ---
 

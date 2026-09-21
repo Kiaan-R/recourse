@@ -190,7 +190,7 @@ LETTER_ARGUMENTS = {
     ],
     "emergency_urgent": [
         "The enclosed triage note and vital signs document how I presented at "
-        "arrival, before any diagnosis was known -- which is the relevant standard, "
+        "arrival, before any diagnosis was known, which is the relevant standard, "
         "not the diagnosis ultimately reached.",
         "A reasonable person in my position would have believed this was an "
         "emergency, which is the legal standard that applies here (the \"prudent "
@@ -284,7 +284,7 @@ LETTER_EVIDENCE = {
                          "Documentation addressing why a reasonable person would have "
                          "believed this was an emergency (the \"prudent layperson\" "
                          "standard)"],
-    "pain_management": ["Documentation of functional impact -- what the pain prevents, "
+    "pain_management": ["Documentation of functional impact, what the pain prevents, "
                         "not just a pain score",
                         "Records of conservative treatments already tried (medication, "
                         "PT, prior injections) and their outcomes",
@@ -352,7 +352,7 @@ EVIDENCE_HOWTO = {
         "Ask the ABA provider for session notes and progress data covering the "
         "current authorization period.",
         "If hours were ever reduced before, ask the provider to document what "
-        "regression followed -- this is unusually persuasive evidence.",
+        "regression followed. This is unusually persuasive evidence.",
         "Ask the treatment team for the current plan with hours tied to "
         "specific, measurable goals.",
     ],
@@ -392,9 +392,9 @@ EVIDENCE_HOWTO = {
         "writing.",
     ],
     "chiropractic": [
-        "Ask your provider for session notes showing measurable progress -- "
-        "range of motion, strength, function -- since starting care, not just "
-        "attendance.",
+        "Ask your provider for session notes showing measurable progress since starting care, such as range of motion, strength, and function, not just attendance."
+        ""
+        "",
         "Ask your provider for a written treatment plan that ties continued "
         "visits to specific functional goals.",
         "Ask your primary care office for records of any medications or physical "
@@ -412,7 +412,7 @@ EVIDENCE_HOWTO = {
         "Ask medical records for the triage note and your vital signs at "
         "arrival, which show how you presented before any workup.",
         "Write down, in your own words, what your symptoms felt like and why "
-        "you believed it was an emergency at the time -- this matters more than "
+        "you believed it was an emergency at the time. This matters more than "
         "the final diagnosis.",
         "Ask the treating facility whether their note references the \"prudent "
         "layperson\" standard; if not, your appeal should raise it directly.",
@@ -432,7 +432,7 @@ EVIDENCE_HOWTO = {
         "Ask whether clinical photos or measurements were taken, and request "
         "copies for your appeal.",
         "If this follows an injury, mastectomy, or congenital condition, ask "
-        "your surgeon to name that underlying diagnosis explicitly -- it's "
+        "your surgeon to name that underlying diagnosis explicitly. It's "
         "often what makes a procedure reconstructive rather than cosmetic "
         "under your plan's own definition.",
     ],
@@ -498,7 +498,7 @@ ERISA_HOWTO = [
     "denial letter and ask specifically for the clinical rationale applied "
     "to your case, in writing.",
     "Ask specifically for the name of the internal rule, guideline, or "
-    "clinical criteria used, and a copy of it -- not just a summary.",
+    "clinical criteria used, and a copy of it, not just a summary.",
     "Ask specifically what additional information, if provided, would "
     "result in approval. If they can't answer this, that failure is itself "
     "worth noting in your appeal.",
@@ -516,7 +516,7 @@ ERISA_HOWTO_ES = [
     "de negación y pide específicamente el razonamiento clínico aplicado a "
     "tu caso, por escrito.",
     "Pide específicamente el nombre de la regla interna, guía o criterio "
-    "clínico utilizado, y una copia de él -- no solo un resumen.",
+    "clínico utilizado, y una copia de él, no solo un resumen.",
     "Pregunta específicamente qué información adicional, de proporcionarse, "
     "resultaría en la aprobación. Si no pueden responder esto, esa omisión "
     "en sí misma vale la pena señalarla en tu apelación.",
@@ -531,7 +531,7 @@ ERISA_HOWTO_ES = [
 PRESCRIBER_CHECKLIST = {
     "medical_necessity": [
         "States the specific clinical criteria the plan cited, and responds "
-        "to each one directly -- not a general diagnosis summary.",
+        "to each one directly, not a general diagnosis summary.",
         "Documents the patient's specific findings, severity, and relevant "
         "history that support medical necessity now.",
         "Explains why the requested treatment, not a plan-preferred "
@@ -551,7 +551,7 @@ PRESCRIBER_CHECKLIST = {
     ],
     "experimental": [
         "States why this treatment is standard of care, not experimental, "
-        "for this diagnosis -- citing a guideline if one exists.",
+        "for this diagnosis, citing a guideline if one exists.",
         "Documents FDA status or approved indication, if applicable.",
         "Explains why standard or already-covered alternatives are not "
         "appropriate for this patient specifically.",
@@ -586,7 +586,7 @@ _PRESCRIBER_SIGNED_DATED_ES = (
 PRESCRIBER_CHECKLIST_ES = {
     "medical_necessity": [
         "Indica los criterios clínicos específicos que citó el plan, y "
-        "responde a cada uno directamente -- no un resumen general del "
+        "responde a cada uno directamente, no un resumen general del "
         "diagnóstico.",
         "Documenta los hallazgos específicos del paciente, la gravedad y "
         "el historial relevante que respaldan la necesidad médica ahora.",
@@ -607,7 +607,7 @@ PRESCRIBER_CHECKLIST_ES = {
     ],
     "experimental": [
         "Indica por qué este tratamiento es el estándar de atención, no "
-        "experimental, para este diagnóstico -- citando una guía si "
+        "experimental, para este diagnóstico, citando una guía si "
         "existe.",
         "Documenta el estatus ante la FDA o la indicación aprobada, si "
         "corresponde.",
@@ -642,7 +642,7 @@ PRESCRIBER_HOWTO = {
         "Ask them to include specific findings (test results, severity, "
         "history), not a general restatement of the diagnosis.",
         "Ask them to explain, in writing, why the requested treatment "
-        "specifically -- not an alternative the plan prefers -- is right "
+        "specifically, not an alternative the plan prefers, is right "
         "for you.",
         "Confirm the letter is signed, dated, and lists a phone number or "
         "email for the plan to follow up.",
@@ -701,8 +701,8 @@ PRESCRIBER_HOWTO_ES = {
         "pruebas, gravedad, historial), no una repetición general del "
         "diagnóstico.",
         "Pídeles que expliquen, por escrito, por qué el tratamiento "
-        "solicitado específicamente -- no una alternativa que prefiera el "
-        "plan -- es el adecuado para ti.",
+        "solicitado específicamente, no una alternativa que prefiera el "
+        "plan, es el adecuado para ti.",
         _PRESCRIBER_CONFIRM_SIGNED_ES,
     ],
     "level_of_care": [
@@ -1260,9 +1260,9 @@ class RecourseEngine:
                      f"Your plan gave {n} stated reason{'s' if n != 1 else ''}. Each "
                      f"one gets its own rebuttal in Section 6, built from real cases "
                      f"where a reviewer addressed that same rationale.")
-            howto_item = ("Ya registrado desde tu carta de negación -- edítalo en la "
+            howto_item = ("Ya registrado desde tu carta de negación. Edítalo en la "
                           "Sección 6 si algo necesita corregirse." if es else
-                          "Already recorded from your denial letter -- edit it in "
+                          "Already recorded from your denial letter. Edit it in "
                           "Section 6 if anything needs correcting.")
             out.append({
                 "id": "denial_itself", "number": 1,
@@ -1287,11 +1287,11 @@ class RecourseEngine:
                            "motivo") if es else
                           "The exact wording your denial letter used for this reason"],
                 "howto": [("Vuelve a leer tu carta de negación y copia la(s) frase(s) "
-                           "exacta(s) que usa. La redacción precisa importa -- tu "
+                           "exacta(s) que usa. La redacción precisa importa. Tu "
                            "refutación debe responder directamente a sus palabras, no "
                            "a una paráfrasis.") if es else
                           "Reread your denial letter and copy the exact sentence(s) "
-                          "it uses. Precise wording matters -- your rebuttal should "
+                          "it uses. Precise wording matters. Your rebuttal should "
                           "answer their words directly, not a paraphrase."],
             })
 
@@ -1318,7 +1318,7 @@ class RecourseEngine:
         prescriber_howto = PRESCRIBER_HOWTO_ES if es else PRESCRIBER_HOWTO
         if es:
             intro3 = ("El documento de mayor impacto en tu apelación. Dale a la "
-                      "oficina de tu médico la versión imprimible de abajo -- ya "
+                      "oficina de tu médico la versión imprimible de abajo. Ya "
                       "incluye los motivos exactos declarados por el plan, para que "
                       "su carta pueda responder directamente a esas palabras."
                       if reasons else
@@ -1327,8 +1327,8 @@ class RecourseEngine:
                       "la versión imprimible.")
         else:
             intro3 = ("The single highest-leverage document in your appeal. "
-                      "Give your prescriber's office the printable version below "
-                      "-- it already includes the plan's exact stated reasons, "
+                      "Give your prescriber's office the printable version below. "
+                      "It already includes the plan's exact stated reasons, "
                       "so their letter can answer those words directly." if reasons else
                       "The single highest-leverage document in your appeal. "
                       "Check this against the letter your prescriber's office "
@@ -1361,9 +1361,9 @@ class RecourseEngine:
             "id": "functional_impact", "number": 5,
             "title": "Impacto funcional" if es else "Functional impact",
             "kind": "checklist",
-            "intro": ("Qué te impide hacer esto realmente -- algo concreto, no "
+            "intro": ("Qué te impide hacer esto realmente, algo concreto, no "
                       "adjetivos." if es else
-                      "What this actually prevents you from doing -- concrete, not adjectives."),
+                      "What this actually prevents you from doing, concrete, not adjectives."),
             "items": list(FUNCTIONAL_IMPACT_ITEMS_ES if es else FUNCTIONAL_IMPACT_ITEMS),
             "howto": list(FUNCTIONAL_IMPACT_HOWTO_ES if es else FUNCTIONAL_IMPACT_HOWTO),
         })
@@ -1391,9 +1391,9 @@ class RecourseEngine:
                 "title": "Refutación motivo por motivo" if es else "Reason-by-reason rebuttal",
                 "kind": "rebuttal",
                 "intro": ("Casos reales donde un revisor abordó el mismo razonamiento "
-                          "que dio tu plan -- qué tiende a revocarlo, y qué no." if es else
+                          "que dio tu plan, qué tiende a revocarlo, y qué no." if es else
                           "Real cases where a reviewer addressed the same reasoning "
-                          "your plan gave -- what tends to overturn it, and what doesn't."),
+                          "your plan gave, what tends to overturn it, and what doesn't."),
                 "rebuttals": rebuttals,
             })
         elif dl in (None, "medical_necessity", "level_of_care", "experimental"):
@@ -1401,10 +1401,10 @@ class RecourseEngine:
                 "id": "criteria_rebuttal", "number": 6,
                 "title": "Refutación de criterios" if es else "Criteria rebuttal",
                 "kind": "checklist",
-                "intro": ("La propia guía del plan (MCG, InterQual, política interna) "
-                          "-- ¿la aplicaron correctamente en tu caso?" if es else
-                          "The plan's own guideline (MCG, InterQual, internal policy) "
-                          "-- did they apply it correctly to you?"),
+                "intro": ("La propia guía del plan (MCG, InterQual, política interna). "
+                          "¿La aplicaron correctamente en tu caso?" if es else
+                          "The plan's own guideline (MCG, InterQual, internal policy). "
+                          "Did they apply it correctly to you?"),
                 "items": list(CRITERIA_REBUTTAL_ITEMS_ES if es else CRITERIA_REBUTTAL_ITEMS),
                 "howto": list(CRITERIA_REBUTTAL_HOWTO_ES if es else CRITERIA_REBUTTAL_HOWTO),
             })
@@ -1429,16 +1429,16 @@ class RecourseEngine:
         citations = self.overturned_citations(description, case.treatment_category, k=3)
         if es:
             intro8 = ("Extractos reales de casos de Nueva York como el tuyo que "
-                      "fueron revocados -- lo que los revisores realmente citaron."
+                      "fueron revocados, lo que los revisores realmente citaron."
                       if citations else
                       "No se encontró ningún caso de Nueva York con resultado "
-                      "revocado que coincida de cerca con esta descripción -- no se "
+                      "revocado que coincida de cerca con esta descripción, no se "
                       "muestra nada inventado en su lugar.")
         else:
             intro8 = ("Real excerpts from New York cases like yours that were "
-                      "overturned -- what reviewers actually cited." if citations else
+                      "overturned, what reviewers actually cited." if citations else
                       "No closely matching overturned New York case was found for "
-                      "this description -- nothing fabricated shown in its place.")
+                      "this description. Nothing fabricated shown in its place.")
         out.append({
             "id": "supporting_citations", "number": 8,
             "title": "Evidencia de respaldo" if es else "Supporting evidence",
@@ -1451,10 +1451,10 @@ class RecourseEngine:
             "title": "Declaración personal" if es else "Personal statement",
             "kind": "statement",
             "intro": ("El único lugar donde va tu propia voz. Se incluye en tu "
-                      "carta exactamente como la escribas -- nada aquí se reescribe "
+                      "carta exactamente como la escribas. Nada aquí se reescribe "
                       "por ti." if es else
                       "The one place your own voice belongs. Included in your "
-                      "letter exactly as you write it -- nothing here is rewritten for you."),
+                      "letter exactly as you write it. Nothing here is rewritten for you."),
         })
 
         # 10. Submission mechanics
@@ -1759,7 +1759,7 @@ class RecourseEngine:
         A("[Health plan name]")
         A("[Appeals department address from your denial letter]")
         A("")
-        A(f"RE: {kind} -- denial of coverage")
+        A(f"RE: {kind}, denial of coverage")
         A("")
         A("To the Appeals Department,")
         A("")
