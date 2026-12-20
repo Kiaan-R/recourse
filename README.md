@@ -139,10 +139,13 @@ python test_recourse.py     # 1,000+ tests
 python recourse_triage.py   # 20 triage tests on their own
 ```
 
-**Verified 2026-08-23**: a genuinely fresh clone (isolated virtualenv, no
-packages pre-installed), following exactly these steps, actually starts
-and serves real results -- not assumed, tested. Everything above is
-required. Two things are optional:
+**Verified 2026-12-20** against a genuinely fresh clone from GitHub
+(isolated virtualenv, nothing pre-installed), following exactly these steps:
+`pip install -r requirements.txt` succeeds, `python recourse_app.py` is
+serving in about 10 seconds, a real assessment comes back with odds and a
+draft letter, the server's peak memory is about 300 MB, and the full test suite
+passes (1,304 checks on a clone, 1,311 when the optional files are present).
+Everything above is required. Three things are optional:
 
 - **Sentence-embedding retrieval** (a real quality upgrade over plain
   TF-IDF -- see `ROADMAP.md`'s P3-3). `pip install -r
@@ -157,39 +160,70 @@ required. Two things are optional:
   run if not already set via environment variables -- see `push_store.py`
   and `community_store.py`'s own `admin_key()`/`vapid()` for exactly how
   and where they're persisted locally.
+- **`unified_harmonised.parquet` (230 MB).** It is not in this repo (it is
+  over GitHub's 100 MB limit, so it is git-ignored) and the app does not need
+  it. Without it everything runs the same, except the Explore tab's
+  one-insurer spotlight card (Fidelis Care) stays hidden, because that number
+  is read from the file. You only need it to rebuild the search index from
+  scratch, see "Rebuilding the data" below.
 
 ---
 
 ## Deployment note (read before you try)
 
-**Sizes, measured directly, not estimated:**
+**What is in the repo and what is not** (sizes measured 2026-12-20):
 
-| | Size |
-|---|---|
-| `index/` (matrix.npz + meta.parquet + vocabulary.json) | ~67 MB |
-| `unified_harmonised.parquet` | ~220 MB |
-| `index/embeddings.npz` + `index/embed_model/` (optional) | ~93 MB |
+| | Size | In the repo |
+|---|---|---|
+| `index/matrix.npz` | 46 MB | yes |
+| `index/snippets.db` (case-excerpt text, looked up on disk) | 83 MB | yes |
+| `index/meta.parquet` + `index/vocabulary.json` | 1.5 MB | yes |
+| `unified_harmonised.parquet` | 230 MB | no, over GitHub's 100 MB limit |
+| the two raw state files (CSV 85 MB, XLSX 66 MB) | 151 MB | no |
+| `index/embeddings.npz` + `index/embed_model/` (optional) | about 88 MB | no |
 
-`unified_harmonised.parquet` is no longer just a build-pipeline input --
-`recourse_engine.py` now reads it directly at startup (for the Explore
-tab's verified-insurer stat), so it's a real runtime dependency, not
-something a deploy can skip. At ~220 MB it's **over GitHub's 100 MB hard
-limit on its own** -- Git LFS isn't optional for this file the way it is
-for `index/matrix.npz` (46 MB, under the limit but over the 50 MB warning
-threshold).
+Git LFS is not set up and is not needed: nothing tracked is over GitHub's
+100 MB limit (the largest tracked file is `index/snippets.db`). A fresh clone
+is about 91 MB.
 
-Two options:
+**Memory.** With embeddings off, peak memory is about 300 MB (298 MB measured
+on a fresh clone, 314 MB on Render), which fits Render's free 512 MB tier.
+Turning the optional embeddings on adds roughly 165 MB, see `ROADMAP.md`
+P3-10 for how that was measured.
 
-1. **Git LFS** — `git lfs track "index/*.npz" "index/*.parquet" "*.parquet"`. Simplest.
-2. **Build at deploy time** — ship `unified_harmonised.parquet` (still
-   needed either way, see above) and run `python build_index.py` as a
-   build step for the rest. Slower start, smaller repo for the `index/`
-   files specifically.
+---
 
-The app needs roughly 1 GB of RAM with the index loaded (more, ~1.2 GB,
-with the optional embeddings enabled -- see `requirements-embeddings.txt`'s
-own comment for the measured breakdown). Free tiers on Render
-and Fly handle this; some smaller free tiers will not.
+## Rebuilding the data from scratch (optional)
+
+Not needed to run the app. Do this only to regenerate
+`unified_harmonised.parquet` or to rebuild `index/`.
+
+1. Download the two raw files into the repo root (both are git-ignored):
+   - California: the CSV from the
+     [DMHC dataset page](https://data.chhs.ca.gov/dataset/independent-medical-review-imr-determinations-trend),
+     saved as `independent-medical-review-imr-determinations-trends.csv`.
+   - New York: on the
+     [DFS public appeal search page](https://www.dfs.ny.gov/public-appeal/search)
+     use **Export**, then **All Years**, and save the Excel file as
+     `peasadata.xlsx`.
+
+   Downloading today gives today's data, so counts can differ slightly from
+   the committed index.
+2. `python week2_build.py` merges the two states into
+   `unified_appeals.parquet` (about 2 minutes).
+3. `python harmonize_and_retrain.py` writes `unified_harmonised.parquet` about
+   a minute in (it prints "Saved unified_harmonised.parquet"), then retrains a
+   model, which is the slow part. You can stop it with Ctrl+C once the file
+   is saved.
+4. **Restore the committed model files.** Steps 2 and 3 overwrite two tracked
+   files with an older, non-final model, so run
+   `git checkout -- appeal_model.joblib evidence_checklists.json` afterward.
+   The real model comes from `retrain_categorical.py`, see the pipeline list
+   in `docs/HANDOFF.md` for the full order, including `build_index.py`.
+
+Checked 2026-12-20: steps 2 and 3, run on the same raw files this repo was
+built from, reproduced the current parquet exactly (103,606 rows, 20 columns,
+every value equal).
 
 ---
 

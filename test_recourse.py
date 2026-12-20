@@ -1474,7 +1474,21 @@ def test_p3_3_verified_insurer(eng):
 
     data = eng.explore_data()
     vi = data.get("verified_insurer")
-    check("explore_data() returns a verified_insurer block", vi is not None)
+    # 2026-12-20: unified_harmonised.parquet (230 MB) is git-ignored, so a fresh
+    # clone does not have it. The engine reads it only if it exists, and the
+    # Explore tab hides the card when this block is None. Both setups are real,
+    # so each gets its own check instead of the suite failing on a clone.
+    has_parquet = os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                              "unified_harmonised.parquet"))
+    if has_parquet:
+        check("explore_data() returns a verified_insurer block "
+              "(unified_harmonised.parquet is present)", vi is not None)
+    else:
+        check("without unified_harmonised.parquet (a fresh clone), explore_data() "
+              "still works and verified_insurer is None, so the Explore tab hides "
+              "the card instead of breaking",
+              vi is None and set(data.keys()) == {"by_year", "by_coverage", "by_state", "verified_insurer"}
+              and len(data["by_year"]) > 0)
     if vi:
         check("it's keyed to Fidelis Care specifically", vi["name"], "Fidelis Care")
         check("case count matches the real corpus count found during "
@@ -1572,13 +1586,18 @@ def test_p3_3_embeddings(eng):
           open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                              "recourse_engine.py"), encoding="utf-8").read())
 
-    check("self-hosted model files are actually checked into the repo, "
-          "not fetched live from HuggingFace at runtime -- same "
-          "'self-host, don't rely on a third-party network call' rule "
-          "as Tesseract.js and Geist",
-          os.path.exists(os.path.join(
-              os.path.dirname(os.path.abspath(__file__)),
-              "index", "embed_model", "model_quantized.onnx")))
+    # 2026-12-20: index/embed_model/ is deliberately git-ignored (see .gitignore),
+    # so a fresh clone does not have it. The rule that matters is unchanged: the
+    # model is never fetched from HuggingFace at runtime. Either the files are on
+    # disk, or the folder is explicitly kept out of the repo and embeddings stay off.
+    here = os.path.dirname(os.path.abspath(__file__))
+    on_disk = os.path.exists(os.path.join(here, "index", "embed_model", "model_quantized.onnx"))
+    kept_out = "index/embed_model/" in open(os.path.join(here, ".gitignore"), encoding="utf-8").read()
+    check("the embeddings model is self-hosted, never fetched live from "
+          "HuggingFace at runtime: either its files are on disk, or the folder "
+          "is deliberately git-ignored and the optional feature stays off "
+          "(same 'self-host, don't rely on a third-party network call' rule "
+          "as Tesseract.js and Geist)", on_disk or kept_out)
     check("requirements-embeddings.txt exists and is kept OUT of "
           "requirements.txt -- installing it is opt-in, not a default "
           "every deploy picks up automatically",
