@@ -272,8 +272,7 @@ at the edges where a model would guess.
 
 **Checking a denial or building an appeal stores nothing.** No database, no
 logging of what you type or upload. There's a test asserting that path has
-no persistence. Two features are deliberate, disclosed exceptions, each
-crossing that line only after Kiaan explicitly chose to: opt-in deadline
+no persistence. Two features are deliberate, disclosed exceptions: opt-in deadline
 push reminders (a subscription address and a send time, nothing about the
 case itself), and Community outcome reports (self-disclosed and opt-in,
 never your name). Both documented in full, including exactly what's
