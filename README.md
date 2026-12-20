@@ -326,9 +326,17 @@ names and fields can ever be sent. Details in `ROADMAP.md` (P3-11).
 - [California DMHC Independent Medical Review Determinations](https://data.chhs.ca.gov/dataset/independent-medical-review-imr-determinations-trend)
 - [New York DFS External Appeal Database](https://www.dfs.ny.gov/public-appeal/search)
 
+The code in this repository is released under the [MIT License](LICENSE).
+**That license covers the code only, not the data.** The decisions come from
+the two agencies above and stay under their terms, and so do the files in this
+repository that are built from them: everything in `index/`, plus
+`appeal_model.joblib`, `support_table.json`, `model_vocab.json` and
+`evidence_checklists.json`.
+
 The California data carries an Office of the Patient Advocate term: free for
 noncommercial use, commercial use requires approval. **Recourse is free and
-noncommercial.**
+noncommercial.** Check each agency's own terms before reusing the data or the
+files built from it.
 
 ## Disclaimer
 
