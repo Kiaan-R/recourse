@@ -66,3 +66,7 @@ community_reports.json
 # runtime state (who gets alerted), not source, same as push_reminders.json.
 ip_hash_salt.txt
 admin_push_subs.json
+
+# Competition strategy notes: kept outside the repo (C:\projects\recourse-private),
+# listed here so a stray copy can never be committed again.
+app-ideas-round-2.md

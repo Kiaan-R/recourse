@@ -250,7 +250,7 @@ retrieved data.
 |---|---|
 | `PROJECT-LOG.md` | This file. The memory. |
 | `competition-project-ideas.md` | Original 4 ideas + winner analysis |
-| `app-ideas-round-2.md` | Ideas 5-7 + graveyard |
+| `app-ideas-round-2.md` | Ideas 5-7 + graveyard (moved out of the repo 2026-12-20, kept privately) |
 | `idea5-execution-plan.md` | Month plan, viability case, deadlines |
 | `domain-brief-appeals.md` | How appeals actually work. Read before any user contact. |
 | `user-interview-guide.md` | Scripts for the 5 conversations |

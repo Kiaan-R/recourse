@@ -276,7 +276,7 @@ no persistence. Two features are deliberate, disclosed exceptions: opt-in deadli
 push reminders (a subscription address and a send time, nothing about the
 case itself), and Community outcome reports (self-disclosed and opt-in,
 never your name). Both documented in full, including exactly what's
-stored and why, in `HANDOFF.md`.
+stored and why, in `docs/HANDOFF.md`.
 
 **Anonymous usage counts** (which screens get reached, funnel steps, nothing
 typed, no health data) go to [TelemetryDeck](https://telemetrydeck.com) only
